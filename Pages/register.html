@@ -1,6 +1,7 @@
 <!-- register.html -->
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,15 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../CSS/style.css">
 </head>
+
 <body>
 
   <!-- Top Sticky Public Navbar -->
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="index.html" class="brand-logo" aria-label="Direct Door Home">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" class="brand-icon">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
           <polyline points="9 22 9 12 15 12 15 22"></polyline>
         </svg>
@@ -59,13 +62,14 @@
   <!-- Main Registration Section -->
   <main class="auth-main">
     <div class="container auth-grid">
-      
+
       <!-- Left Column: Trust & Value Proposition -->
       <aside class="auth-info">
         <span class="badge badge-teal">Zero Brokerage • Rentals Only</span>
         <h1 class="auth-heading">Rent directly from verified owners with complete peace of mind.</h1>
         <p class="auth-subtext">
-          Join thousands of tenants and property owners who skip middlemen, enjoy transparent subscriptions, and get end-to-end rental assistance.
+          Join thousands of tenants and property owners who skip middlemen, enjoy transparent subscriptions, and get
+          end-to-end rental assistance.
         </p>
 
         <ul class="feature-list">
@@ -127,7 +131,7 @@
         </div>
 
         <form action="#" method="POST" class="auth-form" id="registerForm" novalidate>
-          
+
           <!-- Role Selector -->
           <fieldset class="role-fieldset">
             <legend class="form-label">I am registering as a</legend>
@@ -165,30 +169,16 @@
           <!-- Full Name -->
           <div class="form-group">
             <label for="fullName" class="form-label">Full Name <span class="required">*</span></label>
-            <input 
-              type="text" 
-              id="fullName" 
-              name="full_name" 
-              class="form-control" 
-              placeholder="e.g., Aarav Sharma" 
-              autocomplete="name" 
-              required
-            >
+            <input type="text" id="fullName" name="full_name" class="form-control" placeholder="e.g., Aarav Sharma"
+              autocomplete="name" required>
           </div>
 
           <!-- Email & Phone Grid -->
           <div class="form-row">
             <div class="form-group">
               <label for="email" class="form-label">Email Address <span class="required">*</span></label>
-              <input 
-                type="email" 
-                id="email" 
-                name="email" 
-                class="form-control" 
-                placeholder="aarav@example.com" 
-                autocomplete="email" 
-                required
-              >
+              <input type="email" id="email" name="email" class="form-control" placeholder="aarav@example.com"
+                autocomplete="email" required>
             </div>
 
             <div class="form-group">
@@ -200,16 +190,8 @@
                   <option value="+44">+44 (UK)</option>
                   <option value="+971">+971 (AE)</option>
                 </select>
-                <input 
-                  type="tel" 
-                  id="phone" 
-                  name="phone" 
-                  class="form-control" 
-                  placeholder="98765 43210" 
-                  pattern="[0-9]{10}" 
-                  autocomplete="tel-national" 
-                  required
-                >
+                <input type="tel" id="phone" name="phone" class="form-control" placeholder="98765 43210"
+                  pattern="[0-9]{10}" autocomplete="tel-national" required>
               </div>
             </div>
           </div>
@@ -233,16 +215,8 @@
             <div class="form-group">
               <label for="password" class="form-label">Password <span class="required">*</span></label>
               <div class="password-wrapper">
-                <input 
-                  type="password" 
-                  id="password" 
-                  name="password" 
-                  class="form-control" 
-                  placeholder="Min. 8 characters" 
-                  minlength="8" 
-                  autocomplete="new-password" 
-                  required
-                >
+                <input type="password" id="password" name="password" class="form-control"
+                  placeholder="Min. 8 characters" minlength="8" autocomplete="new-password" required>
                 <button type="button" class="toggle-password" data-target="password" aria-label="Show password">
                   Show
                 </button>
@@ -252,17 +226,10 @@
             <div class="form-group">
               <label for="confirmPassword" class="form-label">Confirm Password <span class="required">*</span></label>
               <div class="password-wrapper">
-                <input 
-                  type="password" 
-                  id="confirmPassword" 
-                  name="confirm_password" 
-                  class="form-control" 
-                  placeholder="Re-enter password" 
-                  minlength="8" 
-                  autocomplete="new-password" 
-                  required
-                >
-                <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Show confirm password">
+                <input type="password" id="confirmPassword" name="confirm_password" class="form-control"
+                  placeholder="Re-enter password" minlength="8" autocomplete="new-password" required>
+                <button type="button" class="toggle-password" data-target="confirmPassword"
+                  aria-label="Show confirm password">
                   Show
                 </button>
               </div>
@@ -273,7 +240,8 @@
           <div class="form-check">
             <input type="checkbox" id="assistanceInterest" name="assistance_interest" checked>
             <label for="assistanceInterest">
-              Keep me updated on <strong>Complete Rental Assistance</strong> (agreement drafting, KYC verification & tenant onboarding).
+              Keep me updated on <strong>Complete Rental Assistance</strong> (agreement drafting, KYC verification &
+              tenant onboarding).
             </label>
           </div>
 
@@ -281,7 +249,8 @@
           <div class="form-check">
             <input type="checkbox" id="termsAgree" name="terms_agree" required>
             <label for="termsAgree">
-              I confirm I am not a broker/agent and agree to Direct Door's <a href="#" class="text-link">Terms of Service</a> and <a href="#" class="text-link">Privacy Policy</a>. <span class="required">*</span>
+              I confirm I am not a broker/agent and agree to Direct Door's <a href="#" class="text-link">Terms of
+                Service</a> and <a href="#" class="text-link">Privacy Policy</a>. <span class="required">*</span>
             </label>
           </div>
 
@@ -303,14 +272,16 @@
       <!-- Column 1: Brand & Mission -->
       <div class="footer-col">
         <a href="index.html" class="brand-logo footer-logo">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="brand-icon-light">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" class="brand-icon-light">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>
           </svg>
           <span>Direct Door</span>
         </a>
         <p class="footer-desc">
-          A trustworthy, rental-only property platform connecting verified owners directly with tenants. Zero brokerage, complete rental assistance, and transparent subscription plans.
+          A trustworthy, rental-only property platform connecting verified owners directly with tenants. Zero brokerage,
+          complete rental assistance, and transparent subscription plans.
         </p>
         <span class="badge badge-teal-dark">100% Rental-Only Platform</span>
       </div>
@@ -397,4 +368,5 @@
     });
   </script>
 </body>
+
 </html>
