@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard | Direct Door — Zero-Brokerage Rentals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ==========================================================================
+       Direct Door — Owner Dashboard Layout & Component Extensions
+       Inherits CSS Variables & Base Rules from css/style.css
+       ========================================================================== */
+    :root {
+      --primary: #1E3A8A;
+      --primary-hover: #1D4ED8;
+      --accent: #0D9488;
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-dark: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+
+      /* Status Colors */
+      --status-pending-bg: #FEF3C7;
+      --status-pending-text: #92400E;
+      --status-active-bg: #D1FAE5;
+      --status-active-text: #065F46;
+      --status-rejected-bg: #FEE2E2;
+      --status-rejected-text: #991B1B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Dashboard Shell */
+    .dashboard-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Fixed Left Sidebar (250px) */
+    .sidebar {
+      width: 250px;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .role-badge-wrap {
+      padding: 16px 24px 8px;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #CCFBF1;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-nav {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.925rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+    }
+
+    .nav-link.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background-color: var(--status-pending-bg);
+      color: var(--status-pending-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-link.active .nav-badge {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .assistance-promo {
+      background-color: #F0FDFA;
+      border: 1px solid #99F6E4;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: var(--text-dark);
+    }
+
+    .assistance-promo strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      margin-left: 250px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      height: 70px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      color: var(--text-dark);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .page-title-group p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px 6px 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background-color: var(--bg-main);
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .profile-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .profile-meta {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Main Content Grid */
+    .dashboard-content {
+      padding: 28px 32px 48px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Shared Card Container */
+    .dd-card {
+      background-color: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .section-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .kpi-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .kpi-trend {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+    }
+
+    .kpi-icon.blue { background: #EFF6FF; color: var(--primary); }
+    .kpi-icon.amber { background: var(--status-pending-bg); color: var(--status-pending-text); }
+    .kpi-icon.teal { background: #F0FDFA; color: var(--accent); }
+
+    /* Buttons & Inputs (Exact Design System Specs) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:focus-visible,
+    .form-control:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-accent:hover {
+      opacity: 0.92;
+    }
+
+    .btn-outline {
+      background-color: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-dark);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-main);
+    }
+
+    .btn-danger-outline {
+      background-color: var(--bg-card);
+      border-color: #FECACA;
+      color: var(--status-rejected-text);
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--status-rejected-bg);
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background-color: var(--status-active-bg);
+      color: var(--status-active-text);
+    }
+
+    .badge-pending {
+      background-color: var(--status-pending-bg);
+      color: var(--status-pending-text);
+    }
+
+    .badge-rejected {
+      background-color: var(--status-rejected-bg);
+      color: var(--status-rejected-text);
+    }
+
+    .badge-verified {
+      background-color: #CCFBF1;
+      color: var(--accent);
+    }
+
+    /* Manage Listings Table */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .listings-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .listings-table th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-main);
+    }
+
+    .listings-table td {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 0.875rem;
+    }
+
+    .listings-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .property-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+    }
+
+    .property-thumb {
+      width: 56px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background-color: #E2E8F0;
+      flex-shrink: 0;
+    }
+
+    .property-title {
+      font-weight: 600;
+      color: var(--text-dark);
+      display: block;
+    }
+
+    .property-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Two-Column Lower Section: Form + Visit Requests */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .form-control {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: var(--text-dark);
+      transition: border-color 0.15s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    /* Facilities Checkboxes */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.825rem;
+      color: var(--text-dark);
+      cursor: pointer;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg-main);
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Drag & Drop Photo Upload */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      background-color: var(--bg-main);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background-color: #EFF6FF;
+    }
+
+    .dropzone-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .preview-item {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 68px;
+      border: 1px solid var(--border);
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.75);
+      color: #FFFFFF;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    /* Visit Requests List */
+    .visit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .visit-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background-color: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .visit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tenant-name {
+      font-weight: 600;
+      font-size: 0.925rem;
+      color: var(--text-dark);
+    }
+
+    .visit-property {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .visit-schedule {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-dark);
+      background-color: var(--bg-card);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .visit-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reschedule-box {
+      display: none;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .reschedule-box.open {
+      display: flex;
+    }
+
+    /* Sidebar Backdrop for Mobile */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 95;
+    }
+
+    /* ==========================================================================
+       Responsive Breakpoints (Tablet & Mobile)
+       ========================================================================== */
+    @media (max-width: 1100px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.open {
+        display: block;
+      }
+
+      .main-wrapper {
+        margin-left: 0;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .topbar {
+        padding: 0 16px;
+      }
+
+      .dashboard-content {
+        padding: 20px 16px 40px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .checkbox-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .preview-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="dashboard-shell">
+    <!-- Fixed Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Owner Navigation">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand-logo">
+          <span class="brand-icon">DD</span>
+          <span>Direct Door</span>
+        </a>
+      </div>
+
+      <div class="role-badge-wrap">
+        <span class="role-badge">Verified Owner Portal</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#overview" class="nav-link active">
+          <span>Overview & KPIs</span>
+        </a>
+        <a href="#manage-listings" class="nav-link">
+          <span>Manage Listings</span>
+        </a>
+        <a href="#property-form-section" class="nav-link">
+          <span>Add / Edit Property</span>
+        </a>
+        <a href="#visit-requests" class="nav-link">
+          <span>Visit Requests</span>
+          <span class="nav-badge" id="sidebarPendingBadge">2</span>
+        </a>
+        <a href="browse.html" class="nav-link">
+          <span>Browse Public Site</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="assistance-promo">
+          <strong>Rental Assistance Active</strong>
+          Zero-brokerage tenant screening & agreement support enabled on your Owner Plan.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+            ☰
+          </button>
+          <div class="page-title-group">
+            <h1>Owner Dashboard</h1>
+            <p>Manage your zero-brokerage listings and tenant visits</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <a href="#property-form-section" class="btn btn-primary btn-sm" id="quickAddBtn">+ Add New Property</a>
+          <div class="profile-pill">
+            <div class="avatar">GD</div>
+            <div class="profile-info">
+              <span class="profile-name">Gajanan Dudhate</span>
+              <span class="profile-meta">Owner Pro Plan</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- 1. Summary KPI Cards -->
+        <section id="overview" aria-label="Portfolio Summary">
+          <div class="kpi-grid">
+            <article class="dd-card kpi-card">
+              <div>
+                <p class="kpi-label">Active Listings</p>
+                <p class="kpi-value" id="kpiActiveCount">2</p>
+                <span class="kpi-trend">Zero brokerage • Direct tenant leads</span>
+              </div>
+              <div class="kpi-icon blue" aria-hidden="true">🏠</div>
+            </article>
+
+            <article class="dd-card kpi-card">
+              <div>
+                <p class="kpi-label">Pending Visit Requests</p>
+                <p class="kpi-value" id="kpiPendingCount">2</p>
+                <span class="kpi-trend">Respond within 24 hrs for Verified boost</span>
+              </div>
+              <div class="kpi-icon amber" aria-hidden="true">📅</div>
+            </article>
+
+            <article class="dd-card kpi-card">
+              <div>
+                <p class="kpi-label">Total Property Views</p>
+                <p class="kpi-value" id="kpiTotalViews">1,485</p>
+                <span class="kpi-trend">+18% this week across Pune</span>
+              </div>
+              <div class="kpi-icon teal" aria-hidden="true">👁</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. Manage Listings Section -->
+        <section id="manage-listings" class="dd-card" aria-labelledby="listingsHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="listingsHeading">Manage Listings</h2>
+              <p>Update property details, pause availability, or remove rented units.</p>
+            </div>
+            <span class="badge badge-verified">100% Owner Verified</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="listings-table">
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Type & Furnishing</th>
+                  <th>Rent / Deposit</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="listingsTableBody">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. Workspace Grid: Add/Edit Form + Respond to Visits -->
+        <div class="workspace-grid">
+          <!-- Add / Edit Property Form -->
+          <section id="property-form-section" class="dd-card" aria-labelledby="formHeading">
+            <div class="section-header">
+              <div>
+                <h2 id="formHeading">Add New Property</h2>
+                <p id="formSubtext">List a rental-only property directly to verified tenants.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="resetFormBtn" style="display: none;">
+                Cancel Edit
+              </button>
+            </div>
+
+            <form id="propertyForm" class="form-grid">
+              <input type="hidden" id="editPropertyId" value="" />
+
+              <div class="form-group full-width">
+                <label class="form-label" for="propTitle">Property Title *</label>
+                <input
+                  type="text"
+                  id="propTitle"
+                  class="form-control"
+                  placeholder="e.g., Spacious 1 BHK Near MIT-WPU, Kothrud"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="propType">Property Type *</label>
+                <select id="propType" class="form-control" required>
+                  <option value="Flat">Flat</option>
+                  <option value="House">House</option>
+                  <option value="PG">PG</option>
+                  <option value="Shared">Shared</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="propFurnishing">Furnishing Status *</label>
+                <select id="propFurnishing" class="form-control" required>
+                  <option value="Fully Furnished">Fully Furnished</option>
+                  <option value="Semi-Furnished">Semi-Furnished</option>
+                  <option value="Unfurnished">Unfurnished</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label" for="propLocality">City & Locality *</label>
+                <input
+                  type="text"
+                  id="propLocality"
+                  class="form-control"
+                  placeholder="e.g., Kothrud, Pune"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="propRent">Monthly Rent (₹) *</label>
+                <input
+                  type="number"
+                  id="propRent"
+                  class="form-control"
+                  placeholder="16500"
+                  min="500"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="propDeposit">Security Deposit (₹) *</label>
+                <input
+                  type="number"
+                  id="propDeposit"
+                  class="form-control"
+                  placeholder="35000"
+                  min="0"
+                  required
+                />
+              </div>
+
+              <div class="form-group full-width">
+                <span class="form-label">Facilities Included</span>
+                <div class="checkbox-grid" id="facilitiesGroup">
+                  <label class="checkbox-item"><input type="checkbox" value="Wi-Fi" /> Wi-Fi</label>
+                  <label class="checkbox-item"><input type="checkbox" value="Parking" /> Parking</label>
+                  <label class="checkbox-item"><input type="checkbox" value="Power Backup" /> Power Backup</label>
+                  <label class="checkbox-item"><input type="checkbox" value="24/7 Water" /> 24/7 Water</label>
+                  <label class="checkbox-item"><input type="checkbox" value="Security / CCTV" /> Security / CCTV</label>
+                  <label class="checkbox-item"><input type="checkbox" value="Washing Machine" /> Washing Machine</label>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label" for="photoInput">Property Photos (Drag & Drop or Browse)</label>
+                <div class="dropzone" id="photoDropzone" tabindex="0" role="button" aria-label="Upload property photos">
+                  <p class="dropzone-title">Click to upload or drag & drop images here</p>
+                  <p class="dropzone-sub">Supports JPG, PNG, WEBP (Live preview enabled)</p>
+                  <input type="file" id="photoInput" accept="image/*" multiple hidden />
+                </div>
+                <div class="preview-grid" id="photoPreviewGrid"></div>
+              </div>
+
+              <div class="form-group full-width">
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="submitFormBtn">Publish Listing</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- Respond to Visits Section -->
+          <section id="visit-requests" class="dd-card" aria-labelledby="visitsHeading">
+            <div class="section-header">
+              <div>
+                <h2 id="visitsHeading">Respond to Visits</h2>
+                <p>Approve, reschedule, or decline tenant inspection requests.</p>
+              </div>
+            </div>
+
+            <div class="visit-list" id="visitListContainer">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Initial Sample Data for Direct Door Owner Dashboard
+    // =========================================================================
+    let listings = [
+      {
+        id: 101,
+        title: "Modern 1 BHK Near Paud Road Metro",
+        type: "Flat",
+        furnishing: "Semi-Furnished",
+        locality: "Kothrud, Pune",
+        rent: 17500,
+        deposit: 40000,
+        facilities: ["Wi-Fi", "Parking", "24/7 Water", "Security / CCTV"],
+        status: "Active",
+        views: 840,
+        photo: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=400&q=75"
+      },
+      {
+        id: 102,
+        title: "Cozy 1 RK Studio Walkable to Cummins College",
+        type: "Flat",
+        furnishing: "Fully Furnished",
+        locality: "Karve Nagar, Pune",
+        rent: 12000,
+        deposit: 25000,
+        facilities: ["Wi-Fi", "Power Backup", "24/7 Water"],
+        status: "Active",
+        views: 495,
+        photo: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=400&q=75"
+      },
+      {
+        id: 103,
+        title: "Twin-Sharing Executive PG for Working Professionals",
+        type: "PG",
+        furnishing: "Fully Furnished",
+        locality: "Anand Nagar, Pune",
+        rent: 8500,
+        deposit: 15000,
+        facilities: ["Wi-Fi", "Washing Machine", "Security / CCTV"],
+        status: "Inactive",
+        views: 150,
+        photo: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=400&q=75"
+      }
+    ];
+
+    let visitRequests = [
+      {
+        id: 501,
+        tenantName: "Rohan Deshmukh",
+        tenantTag: "Verified Tenant • Direct Door Plus",
+        propertyTitle: "Modern 1 BHK Near Paud Road Metro",
+        date: "2026-12-18",
+        time: "11:00 AM",
+        status: "Pending"
+      },
+      {
+        id: 502,
+        tenantName: "Sneha Kulkarni",
+        tenantTag: "Verified Tenant • Student ID Checked",
+        propertyTitle: "Cozy 1 RK Studio Walkable to Cummins College",
+        date: "2026-12-19",
+        time: "04:30 PM",
+        status: "Pending"
+      },
+      {
+        id: 503,
+        tenantName: "Amitabh Joshi",
+        tenantTag: "Verified Tenant",
+        propertyTitle: "Modern 1 BHK Near Paud Road Metro",
+        date: "2026-12-17",
+        time: "10:30 AM",
+        status: "Confirmed"
+      }
+    ];
+
+    let uploadedPhotos = [];
+
+    // =========================================================================
+    // DOM References
+    // =========================================================================
+    const listingsTableBody = document.getElementById("listingsTableBody");
+    const visitListContainer = document.getElementById("visitListContainer");
+    const propertyForm = document.getElementById("propertyForm");
+    const editPropertyIdInput = document.getElementById("editPropertyId");
+    const formHeading = document.getElementById("formHeading");
+    const formSubtext = document.getElementById("formSubtext");
+    const submitFormBtn = document.getElementById("submitFormBtn");
+    const resetFormBtn = document.getElementById("resetFormBtn");
+
+    const photoDropzone = document.getElementById("photoDropzone");
+    const photoInput = document.getElementById("photoInput");
+    const photoPreviewGrid = document.getElementById("photoPreviewGrid");
+
+    // =========================================================================
+    // Render KPIs
+    // =========================================================================
+    function updateKPIs() {
+      const activeListings = listings.filter((l) => l.status === "Active").length;
+      const pendingVisits = visitRequests.filter((v) => v.status === "Pending").length;
+      const totalViews = listings.reduce((sum, l) => sum + (l.views || 0), 0);
+
+      document.getElementById("kpiActiveCount").textContent = activeListings;
+      document.getElementById("kpiPendingCount").textContent = pendingVisits;
+      document.getElementById("kpiTotalViews").textContent = totalViews.toLocaleString("en-IN");
+      document.getElementById("sidebarPendingBadge").textContent = pendingVisits;
+    }
+
+    // =========================================================================
+    // Render Manage Listings Table
+    // =========================================================================
+    function renderListings() {
+      listingsTableBody.innerHTML = "";
+
+      listings.forEach((item) => {
+        const isActive = item.status === "Active";
+        const badgeClass = isActive ? "badge-active" : "badge-pending";
+        const statusLabel = isActive ? "Active" : "Paused";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <div class="property-cell">
+              <img src="${item.photo}" alt="${item.title}" class="property-thumb" />
+              <div>
+                <span class="property-title">${item.title}</span>
+                <span class="property-sub">${item.locality} • ${item.views} views</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <strong>${item.type}</strong>
+            <div class="property-sub">${item.furnishing}</div>
+          </td>
+          <td>
+            <strong>₹${Number(item.rent).toLocaleString("en-IN")}/mo</strong>
+            <div class="property-sub">Deposit: ₹${Number(item.deposit).toLocaleString("en-IN")}</div>
+          </td>
+          <td>
+            <span class="badge ${badgeClass}">${statusLabel}</span>
+          </td>
+          <td>
+            <div class="action-group">
+              <button type="button" class="btn btn-outline btn-sm" onclick="editListing(${item.id})">Edit</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleListingStatus(${item.id})">
+                ${isActive ? "Pause" : "Activate"}
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteListing(${item.id})">Delete</button>
+            </div>
+          </td>
+        `;
+        listingsTableBody.appendChild(tr);
+      });
+
+      updateKPIs();
+    }
+
+    // =========================================================================
+    // Render Visit Requests
+    // =========================================================================
+    function renderVisits() {
+      visitListContainer.innerHTML = "";
+
+      visitRequests.forEach((visit) => {
+        let badgeClass = "badge-pending";
+        if (visit.status === "Confirmed") badgeClass = "badge-active";
+        if (visit.status === "Declined") badgeClass = "badge-rejected";
+
+        const card = document.createElement("article");
+        card.className = "visit-card";
+        card.innerHTML = `
+          <div class="visit-top">
+            <div>
+              <p class="tenant-name">${visit.tenantName}</p>
+              <p class="visit-property">${visit.tenantTag}</p>
+            </div>
+            <span class="badge ${badgeClass}">${visit.status}</span>
+          </div>
+
+          <p class="visit-property"><strong>Property:</strong> ${visit.propertyTitle}</p>
+
+          <div class="visit-schedule">
+            <span><strong>Date:</strong> ${visit.date}</span>
+            <span><strong>Slot:</strong> ${visit.time}</span>
+          </div>
+
+          <div class="visit-actions">
+            <button type="button" class="btn btn-accent btn-sm" onclick="updateVisitStatus(${visit.id}, 'Confirmed')">
+              Approve
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleReschedule(${visit.id})">
+              Reschedule
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="updateVisitStatus(${visit.id}, 'Declined')">
+              Decline
+            </button>
+          </div>
+
+          <div class="reschedule-box" id="reschedule-${visit.id}">
+            <input type="date" class="form-control" id="newDate-${visit.id}" value="${visit.date}" style="height: 36px;" />
+            <input type="text" class="form-control" id="newTime-${visit.id}" value="${visit.time}" placeholder="e.g., 05:00 PM" style="height: 36px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveReschedule(${visit.id})">Save</button>
+          </div>
+        `;
+        visitListContainer.appendChild(card);
+      });
+
+      updateKPIs();
+    }
+
+    // =========================================================================
+    // Listing Actions: Edit, Toggle Availability, Delete
+    // =========================================================================
+    window.editListing = function (id) {
+      const item = listings.find((l) => l.id === id);
+      if (!item) return;
+
+      editPropertyIdInput.value = item.id;
+      document.getElementById("propTitle").value = item.title;
+      document.getElementById("propType").value = item.type;
+      document.getElementById("propFurnishing").value = item.furnishing;
+      document.getElementById("propLocality").value = item.locality;
+      document.getElementById("propRent").value = item.rent;
+      document.getElementById("propDeposit").value = item.deposit;
+
+      // Set facility checkboxes
+      document.querySelectorAll("#facilitiesGroup input[type='checkbox']").forEach((cb) => {
+        cb.checked = item.facilities.includes(cb.value);
+      });
+
+      // Set preview photo
+      uploadedPhotos = item.photo ? [item.photo] : [];
+      renderPhotoPreviews();
+
+      formHeading.textContent = "Edit Property";
+      formSubtext.textContent = "Updating listing: " + item.title;
+      submitFormBtn.textContent = "Save Changes";
+      resetFormBtn.style.display = "inline-flex";
+
+      document.getElementById("property-form-section").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.toggleListingStatus = function (id) {
+      listings = listings.map((l) =>
+        l.id === id ? { ...l, status: l.status === "Active" ? "Inactive" : "Active" } : l
+      );
+      renderListings();
+    };
+
+    window.deleteListing = function (id) {
+      listings = listings.filter((l) => l.id !== id);
+      if (Number(editPropertyIdInput.value) === id) {
+        resetPropertyForm();
+      }
+      renderListings();
+    };
+
+    // =========================================================================
+    // Add / Edit Form Submission & Reset
+    // =========================================================================
+    function resetPropertyForm() {
+      propertyForm.reset();
+      editPropertyIdInput.value = "";
+      uploadedPhotos = [];
+      renderPhotoPreviews();
+      formHeading.textContent = "Add New Property";
+      formSubtext.textContent = "List a rental-only property directly to verified tenants.";
+      submitFormBtn.textContent = "Publish Listing";
+      resetFormBtn.style.display = "none";
+    }
+
+    resetFormBtn.addEventListener("click", resetPropertyForm);
+
+    propertyForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const selectedFacilities = Array.from(
+        document.querySelectorAll("#facilitiesGroup input[type='checkbox']:checked")
+      ).map((cb) => cb.value);
+
+      const defaultPhoto =
+        "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=400&q=75";
+
+      const payload = {
+        title: document.getElementById("propTitle").value.trim(),
+        type: document.getElementById("propType").value,
+        furnishing: document.getElementById("propFurnishing").value,
+        locality: document.getElementById("propLocality").value.trim(),
+        rent: Number(document.getElementById("propRent").value),
+        deposit: Number(document.getElementById("propDeposit").value),
+        facilities: selectedFacilities,
+        photo: uploadedPhotos[0] || defaultPhoto
+      };
+
+      const existingId = editPropertyIdInput.value;
+
+      if (existingId) {
+        listings = listings.map((l) => (l.id === Number(existingId) ? { ...l, ...payload } : l));
+      } else {
+        listings.unshift({
+          id: Date.now(),
+          ...payload,
+          status: "Active",
+          views: 1
+        });
+      }
+
+      resetPropertyForm();
+      renderListings();
+    });
+
+    // =========================================================================
+    // Drag-and-Drop / File Photo Upload with Live Previews
+    // =========================================================================
+    function renderPhotoPreviews() {
+      photoPreviewGrid.innerHTML = "";
+      uploadedPhotos.forEach((src, idx) => {
+        const div = document.createElement("div");
+        div.className = "preview-item";
+        div.innerHTML = `
+          <img src="${src}" alt="Preview ${idx + 1}" />
+          <button type="button" class="preview-remove" aria-label="Remove image" onclick="removePhoto(${idx})">×</button>
+        `;
+        photoPreviewGrid.appendChild(div);
+      });
+    }
+
+    window.removePhoto = function (index) {
+      uploadedPhotos.splice(index, 1);
+      renderPhotoPreviews();
+    };
+
+    function handleFiles(files) {
+      Array.from(files).forEach((file) => {
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          uploadedPhotos.push(e.target.result);
+          renderPhotoPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoDropzone.addEventListener("click", () => photoInput.click());
+    photoDropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        photoInput.click();
+      }
+    });
+
+    photoInput.addEventListener("change", (e) => handleFiles(e.target.files));
+
+    photoDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      photoDropzone.classList.add("dragover");
+    });
+
+    photoDropzone.addEventListener("dragleave", () => {
+      photoDropzone.classList.remove("dragover");
+    });
+
+    photoDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      photoDropzone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+
+    // =========================================================================
+    // Visit Request Actions: Approve, Reschedule, Decline
+    // =========================================================================
+    window.updateVisitStatus = function (id, newStatus) {
+      visitRequests = visitRequests.map((v) => (v.id === id ? { ...v, status: newStatus } : v));
+      renderVisits();
+    };
+
+    window.toggleReschedule = function (id) {
+      const box = document.getElementById(`reschedule-${id}`);
+      if (box) box.classList.toggle("open");
+    };
+
+    window.saveReschedule = function (id) {
+      const newDate = document.getElementById(`newDate-${id}`).value;
+      const newTime = document.getElementById(`newTime-${id}`).value.trim();
+      visitRequests = visitRequests.map((v) =>
+        v.id === id
+          ? { ...v, date: newDate || v.date, time: newTime || v.time, status: "Confirmed" }
+          : v
+      );
+      renderVisits();
+    };
+
+    // =========================================================================
+    // Responsive Mobile Sidebar Toggle
+    // =========================================================================
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      sidebarBackdrop.classList.remove("open");
+    }
+
+    mobileMenuBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      sidebarBackdrop.classList.toggle("open");
+    });
+
+    sidebarBackdrop.addEventListener("click", closeSidebar);
+
+    document.querySelectorAll(".sidebar-nav .nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".sidebar-nav .nav-link").forEach((l) => l.classList.remove("active"));
+        link.classList.add("active");
+        closeSidebar();
+      });
+    });
+
+    // Initial Render
+    renderListings();
+    renderVisits();
+  </script>
+</body>
+</html>
