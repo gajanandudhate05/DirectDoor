@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Door — Admin Platform Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Shared Design System Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --primary-hover: #1D4ED8;
+      --accent: #0D9488;
+      --accent-light: #CCFBF1;
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-dark: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --emerald-bg: #D1FAE5;
+      --emerald-text: #065F46;
+      --rose-bg: #FEE2E2;
+      --rose-text: #991B1B;
+      --slate-bg: #F1F5F9;
+      --slate-text: #475569;
+      --admin-badge-bg: #1E1B4B;
+      --admin-badge-text: #E0E7FF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed Left Sidebar (250px) */
+    .sidebar {
+      width: 250px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .role-badge-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--admin-badge-bg);
+      color: var(--admin-badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin: 0 8px 20px;
+      width: fit-content;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+    }
+
+    .nav-link.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .nav-link.logout {
+      color: var(--rose-text);
+    }
+
+    .nav-link.logout:hover {
+      background-color: var(--rose-bg);
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      margin-left: 250px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header Bar */
+    .top-header {
+      height: 76px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-title-group h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.015em;
+    }
+
+    .header-title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .admin-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-meta {
+      text-align: right;
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .profile-role {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .profile-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--admin-badge-bg);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #C7D2FE;
+    }
+
+    /* Content Grid Area */
+    .content-area {
+      padding: 28px 32px 48px;
+      max-width: 1190px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Row 1: 4 User Metric KPI Cards */
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-blue {
+      background-color: #EFF6FF;
+      color: var(--primary);
+    }
+
+    .icon-teal {
+      background-color: #F0FDFA;
+      color: var(--accent);
+    }
+
+    .icon-emerald {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+    }
+
+    .icon-slate {
+      background-color: var(--slate-bg);
+      color: var(--slate-text);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-emerald {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+    }
+
+    .pill-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .pill-teal {
+      background-color: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .pill-slate {
+      background-color: var(--slate-bg);
+      color: var(--slate-text);
+    }
+
+    /* Row 2: 3 Compact Operations KPI Strip */
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .ops-card {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .ops-card.accent-border {
+      border-left-color: var(--accent);
+    }
+
+    .ops-card.amber-border {
+      border-left-color: #D97706;
+    }
+
+    .ops-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ops-count {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-top: 2px;
+    }
+
+    /* Row 3: Two-Column Operational Queues */
+    .queues-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .view-all-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .view-all-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-main);
+    }
+
+    tbody td {
+      font-size: 13px;
+      color: var(--text-dark);
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .prop-title {
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .prop-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary-sm {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary-sm:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Priority Assistance Queue List */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .queue-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background-color: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .queue-info h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .queue-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .assign-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .assign-link:hover {
+      background-color: #EFF6FF;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1200px) {
+      .kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .queues-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .top-header {
+        padding: 0 20px;
+      }
+      .content-area {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Left Sidebar (250px) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <span class="brand-text">Direct Door</span>
+    </div>
+
+    <div class="role-badge-admin">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      Platform Admin
+    </div>
+
+    <ul class="nav-list">
+      <li>
+        <a href="#" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Dashboard Overview
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Room Owners
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          Property Approvals
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Rental Assistance Queue
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Complaints Review
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          Subscription Plans
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="header-title-group">
+        <h1>Admin Platform Overview</h1>
+        <p>Monitor user activity, property approvals, and rental assistance operations</p>
+      </div>
+
+      <div class="admin-profile">
+        <div class="profile-meta">
+          <div class="profile-name">Admin User</div>
+          <div class="profile-role">Super Admin</div>
+        </div>
+        <div class="profile-avatar">AD</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- Row 1: User Metrics Breakdown (4 Separate KPI Cards) -->
+      <section class="kpi-grid-4" aria-label="User Metrics Breakdown">
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Room Finders / Tenants</span>
+            <div class="kpi-icon icon-blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+          </div>
+          <div class="kpi-value">106</div>
+          <div class="kpi-sub">98 Active · 8 Inactive</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Room Owners</span>
+            <div class="kpi-icon icon-teal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </div>
+          </div>
+          <div class="kpi-value">42</div>
+          <div class="kpi-sub">39 Active · 3 Inactive</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Active Users</span>
+            <div class="kpi-icon icon-emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+          </div>
+          <div class="kpi-value">137</div>
+          <div class="kpi-sub">
+            <span class="pill pill-emerald">+12 this week</span>
+            across platform
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Inactive / Suspended Accounts</span>
+            <div class="kpi-icon icon-slate">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+            </div>
+          </div>
+          <div class="kpi-value">11</div>
+          <div class="kpi-sub">
+            <span class="pill pill-slate">Review Needed</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: Platform Operations KPI Strip (3 Compact Cards) -->
+      <section class="kpi-grid-3" aria-label="Platform Operations">
+        <div class="card ops-card amber-border">
+          <div>
+            <div class="ops-title">Pending Property Approvals</div>
+            <div class="ops-count">6</div>
+          </div>
+          <span class="pill pill-amber">Pending</span>
+        </div>
+
+        <div class="card ops-card accent-border">
+          <div>
+            <div class="ops-title">Open Rental Assistance Requests</div>
+            <div class="ops-count">4</div>
+          </div>
+          <span class="pill pill-teal">Queue Active</span>
+        </div>
+
+        <div class="card ops-card">
+          <div>
+            <div class="ops-title">Active Paid Subscriptions</div>
+            <div class="ops-count">32</div>
+          </div>
+          <span class="pill pill-emerald">Active</span>
+        </div>
+      </section>
+
+      <!-- Row 3: Two-Column Operational Queues -->
+      <section class="queues-grid">
+        <!-- Left Card: Recent Pending Property Submissions -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Pending Property Submissions</h2>
+            <a href="#" class="view-all-link">View All (6)</a>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Property Title</th>
+                  <th>Owner Name</th>
+                  <th>Locality</th>
+                  <th>Rent</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="prop-title">2 BHK Spacious Flat</div>
+                    <div class="prop-sub">Semi-Furnished</div>
+                  </td>
+                  <td>Rajesh Patil</td>
+                  <td>Kothrud</td>
+                  <td><strong>₹18,500</strong>/mo</td>
+                  <td><button class="btn-sm btn-primary-sm">Review</button></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="prop-title">1 RK Studio Apartment</div>
+                    <div class="prop-sub">Fully Furnished</div>
+                  </td>
+                  <td>Meera Kulkarni</td>
+                  <td>Karve Nagar</td>
+                  <td><strong>₹9,500</strong>/mo</td>
+                  <td><button class="btn-sm btn-primary-sm">Review</button></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="prop-title">1 BHK Family Home</div>
+                    <div class="prop-sub">Unfurnished</div>
+                  </td>
+                  <td>Suresh Deshpande</td>
+                  <td>Warje</td>
+                  <td><strong>₹13,000</strong>/mo</td>
+                  <td><button class="btn-sm btn-primary-sm">Review</button></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="prop-title">Shared Twin Sharing Room</div>
+                    <div class="prop-sub">Boys / Students</div>
+                  </td>
+                  <td>Vikram Joshi</td>
+                  <td>Shivajinagar</td>
+                  <td><strong>₹6,500</strong>/mo</td>
+                  <td><button class="btn-sm btn-primary-sm">Review</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Card: Priority Rental Assistance Queue -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Priority Rental Assistance Queue</h2>
+            <a href="#" class="view-all-link">Manage Queue</a>
+          </div>
+
+          <div class="queue-list">
+            <div class="queue-item">
+              <div class="queue-info">
+                <h3>Ananya Verma</h3>
+                <div class="queue-badges">
+                  <span class="pill pill-teal">Rent Agreement</span>
+                  <span class="pill pill-amber">Submitted</span>
+                </div>
+              </div>
+              <a href="#" class="assign-link">Assign</a>
+            </div>
+
+            <div class="queue-item">
+              <div class="queue-info">
+                <h3>Karan Malhotra</h3>
+                <div class="queue-badges">
+                  <span class="pill pill-teal">Police Verification</span>
+                  <span class="pill pill-amber">Submitted</span>
+                </div>
+              </div>
+              <a href="#" class="assign-link">Assign</a>
+            </div>
+
+            <div class="queue-item">
+              <div class="queue-info">
+                <h3>Priya Nair</h3>
+                <div class="queue-badges">
+                  <span class="pill pill-teal">Packers & Movers</span>
+                  <span class="pill pill-amber">Submitted</span>
+                </div>
+              </div>
+              <a href="#" class="assign-link">Assign</a>
+            </div>
+
+            <div class="queue-item">
+              <div class="queue-info">
+                <h3>Siddharth Rao</h3>
+                <div class="queue-badges">
+                  <span class="pill pill-teal">Deposit Advisory</span>
+                  <span class="pill pill-amber">Submitted</span>
+                </div>
+              </div>
+              <a href="#" class="assign-link">Assign</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>

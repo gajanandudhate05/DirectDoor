@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Door — Portal Hub</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .navbar {
+      height: 70px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .hub-container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 48px auto;
+      padding: 0 24px;
+      flex: 1;
+    }
+    .hub-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .hub-header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hub-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 28px 0 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .portal-card {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .portal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .portal-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+    .portal-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .footer {
+      background: var(--text-dark);
+      color: #94A3B8;
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">Direct Door</a>
+    <a href="admin-dashboard.html" class="btn-primary">Open Admin Portal</a>
+  </header>
+
+  <main class="hub-container">
+    <div class="hub-header">
+      <h1>Direct Door — Complete Application Hub</h1>
+      <p>Zero-brokerage rental platform with Rental Assistance and Subscriptions</p>
+    </div>
+
+    <div class="section-label">Room Owner Flow</div>
+    <div class="grid">
+      <a href="owner-enquiries.html" class="card portal-card">
+        <h3>Unified Enquiries & Visit Requests</h3>
+        <p>Manage tenant visit requests and direct message threads in a combined block per tenant.</p>
+      </a>
+    </div>
+
+    <div class="section-label">Platform Admin Flow</div>
+    <div class="grid">
+      <a href="admin-dashboard.html" class="card portal-card">
+        <h3>Admin Platform Overview</h3>
+        <p>User breakdown KPIs, active operations strip, and priority review queues.</p>
+      </a>
+      <a href="admin-owners.html" class="card portal-card">
+        <h3>Room Owners Directory</h3>
+        <p>Search registered owners and inspect all properties linked to each owner account.</p>
+      </a>
+      <a href="admin-approvals.html" class="card portal-card">
+        <h3>Property Listing Moderation</h3>
+        <p>Approve or reject pending property submissions with inline rejection feedback.</p>
+      </a>
+      <a href="admin-assistance-queue.html" class="card portal-card">
+        <h3>Rental Assistance Queue</h3>
+        <p>Filter tenant shortlisting & move-in requests and send live status updates.</p>
+      </a>
+      <a href="admin-complaints.html" class="card portal-card">
+        <h3>Complaints Review</h3>
+        <p>Inspect reported listings, add internal notes, and mark complaints resolved.</p>
+      </a>
+      <a href="admin-subscriptions.html" class="card portal-card">
+        <h3>Subscription Plans & Activations</h3>
+        <p>Manage membership tiers, pricing toggles, and user activation logs.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2026 Direct Door. Zero Brokerage Rental Platform.
+  </footer>
+</body>
+</html>
