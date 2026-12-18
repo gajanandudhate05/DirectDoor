@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard | Direct Door</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --primary-hover: #1D4ED8;
+      --accent: #0D9488;
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-dark: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --pending-bg: #FEF3C7;
+      --pending-text: #92400E;
+      --active-bg: #D1FAE5;
+      --active-text: #065F46;
+      --rejected-bg: #FEE2E2;
+      --rejected-text: #991B1B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body.dashboard-body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dashboard-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Fixed Left Sidebar (250px) */
+    .sidebar {
+      width: 250px;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+    }
+
+    .sidebar-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      color: var(--accent);
+      display: inline-flex;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .role-owner {
+      background-color: #CCFBF1;
+      color: #0F766E;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background-color: #F1F5F9;
+      color: var(--text-dark);
+    }
+
+    .nav-item.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-logout:hover {
+      background-color: var(--rejected-bg);
+      color: var(--rejected-text);
+    }
+
+    /* Main Content Area */
+    .dashboard-main {
+      flex: 1;
+      margin-left: 250px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text-dark);
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.25;
+    }
+
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .dashboard-content {
+      padding: 28px 32px;
+      max-width: 1440px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Cards & Buttons */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid rgba(30, 58, 138, 0.35);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-dark);
+    }
+
+    .btn-outline:hover {
+      background-color: #F1F5F9;
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 14px;
+      font-size: 0.8125rem;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-pending {
+      background-color: var(--pending-bg);
+      color: var(--pending-text);
+    }
+
+    .badge-active {
+      background-color: var(--active-bg);
+      color: var(--active-text);
+    }
+
+    .badge-rejected {
+      background-color: var(--rejected-bg);
+      color: var(--rejected-text);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon-blue { background-color: #DBEAFE; color: var(--primary); }
+    .kpi-icon-amber { background-color: var(--pending-bg); color: var(--pending-text); }
+    .kpi-icon-teal { background-color: #CCFBF1; color: var(--accent); }
+    .kpi-icon-emerald { background-color: var(--active-bg); color: var(--active-text); }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.1;
+    }
+
+    .kpi-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Table Card */
+    .table-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .data-table thead th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background-color: #F8FAFC;
+    }
+
+    .data-table tbody td {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-dark);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background-color: #F8FAFC;
+    }
+
+    .cell-primary {
+      font-weight: 600;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .type-tag {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .type-visit {
+      background-color: #CCFBF1;
+      color: #0F766E;
+    }
+
+    .type-enquiry {
+      background-color: #EFF6FF;
+      color: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      }
+
+      .dashboard-main {
+        margin-left: 0;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .topbar {
+        padding: 16px 20px;
+        flex-wrap: wrap;
+      }
+
+      .profile-name {
+        display: none;
+      }
+
+      .dashboard-content {
+        padding: 20px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .table-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body class="dashboard-body">
+  <div class="dashboard-shell">
+    <!-- Fixed Left Sidebar (250px) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="owner-dashboard.html" class="brand-logo">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 4h3a2 2 0 0 1 2 2v14" />
+              <path d="M2 20h3" />
+              <path d="M13 20h9" />
+              <path d="M10 12v.01" />
+              <path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z" />
+            </svg>
+          </span>
+          <span class="brand-text">Direct Door</span>
+        </a>
+        <span class="role-badge role-owner">Room Owner</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Owner Navigation">
+        <a href="owner-dashboard.html" class="nav-item active" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Dashboard Overview</span>
+        </a>
+
+        <a href="my-properties.html" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+          <span>My Properties</span>
+        </a>
+
+        <a href="add-property.html" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+          </svg>
+          <span>Add New Property</span>
+        </a>
+
+        <a href="enquiries-visits.html" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Enquiries & Visits</span>
+        </a>
+
+        <a href="subscription.html" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+          <span>Subscription</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item nav-logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="dashboard-main">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            onclick="document.getElementById('sidebar').classList.toggle('open')"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title">Owner Dashboard</h1>
+            <p class="page-subtitle">Manage your zero-brokerage listings, enquiries, and scheduled visits.</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <a href="add-property.html" class="btn btn-primary">+ Add New Property</a>
+          <div class="profile-chip" title="Gajanan Dudhate">
+            <span class="profile-avatar" aria-hidden="true">GD</span>
+            <span class="profile-name">Gajanan Dudhate</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Top Row: 4 KPI Summary Cards -->
+        <section class="kpi-grid" aria-label="Dashboard Summary Metrics">
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Listings</span>
+              <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">4</div>
+            <span class="kpi-meta">3 active · 1 in review</span>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Pending Admin Approval</span>
+              <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">1</div>
+            <span class="badge badge-pending">Pending Verification</span>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Unread Enquiries</span>
+              <span class="kpi-icon kpi-icon-teal" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">5</div>
+            <span class="kpi-meta">Direct from verified tenants</span>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Upcoming Visits</span>
+              <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value">3</div>
+            <span class="badge badge-active">Next: Today, 5:30 PM</span>
+          </article>
+        </section>
+
+        <!-- Main Table Card: Recent Visit Requests & Enquiries -->
+        <section class="card table-card" aria-labelledby="recent-requests-heading">
+          <div class="table-card-header">
+            <div>
+              <h2 id="recent-requests-heading" class="card-title">Recent Visit Requests & Enquiries</h2>
+              <p class="card-subtitle">Respond promptly to confirm property tours and answer tenant questions.</p>
+            </div>
+            <a href="enquiries-visits.html" class="btn btn-outline">View All</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tenant Name</th>
+                  <th>Property Title</th>
+                  <th>Request Type</th>
+                  <th>Requested Date / Time</th>
+                  <th>Status</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-primary">Aarav Kulkarni</td>
+                  <td>Sunny 1BHK near Kothrud Depot</td>
+                  <td><span class="type-tag type-visit">Visit Request</span></td>
+                  <td>Dec 18, 2026 · 5:30 PM</td>
+                  <td><span class="badge badge-active">Confirmed</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Sneha Deshmukh</td>
+                  <td>Furnished Studio Apartment, Karve Nagar</td>
+                  <td><span class="type-tag type-enquiry">Enquiry</span></td>
+                  <td>Dec 18, 2026 · 2:15 PM</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Rohan Patil</td>
+                  <td>2BHK Family Flat, Baner Pashan Link Rd</td>
+                  <td><span class="type-tag type-visit">Visit Request</span></td>
+                  <td>Dec 19, 2026 · 11:00 AM</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Priya Joshi</td>
+                  <td>Single Occupancy Room, Shivajinagar</td>
+                  <td><span class="type-tag type-visit">Visit Request</span></td>
+                  <td>Dec 20, 2026 · 4:00 PM</td>
+                  <td><span class="badge badge-active">Confirmed</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Omkar Shinde</td>
+                  <td>Sunny 1BHK near Kothrud Depot</td>
+                  <td><span class="type-tag type-enquiry">Enquiry</span></td>
+                  <td>Dec 17, 2026 · 6:40 PM</td>
+                  <td><span class="badge badge-active">Confirmed</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
