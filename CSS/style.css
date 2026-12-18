@@ -2415,3 +2415,260 @@ textarea.form-control {
     display: none;
   }
 }
+
+/* ==========================================================================
+   PAGE-SPECIFIC: TENANT VISITS & ENQUIRIES (tenant-visits-enquiries.html)
+   ========================================================================== */
+.visits-table-card {
+  padding: 24px;
+}
+
+.table-property-name {
+  font-weight: 600;
+  color: var(--text-dark);
+  display: block;
+}
+
+.table-property-locality {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+.table-primary-text {
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.table-sub-text {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+/* Enquiry Message Thread Cards */
+.enquiry-threads-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.enquiry-thread-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.enquiry-thread-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.enquiry-property-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.enquiry-property-meta {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.enquiry-message-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.enquiry-message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+
+.enquiry-sender {
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.enquiry-timestamp {
+  color: var(--text-muted);
+}
+
+.enquiry-question-text {
+  font-size: 0.9375rem;
+  color: var(--text-dark);
+  line-height: 1.55;
+}
+
+/* Room Owner Reply Box */
+.owner-reply-box {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.owner-reply-box.awaiting {
+  border-left-color: var(--status-pending-text);
+  background-color: #FFFBEB;
+}
+
+.owner-reply-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.owner-reply-box.awaiting .owner-reply-label {
+  color: var(--status-pending-text);
+}
+
+.owner-reply-text {
+  font-size: 0.9rem;
+  color: #334155;
+  line-height: 1.55;
+}
+
+@media (max-width: 768px) {
+  .visits-table-card {
+    padding: 20px 16px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 12px;
+    white-space: nowrap;
+  }
+
+  .enquiry-thread-card {
+    padding: 16px;
+  }
+}
+
+/* ==========================================================================
+   PAGE-SPECIFIC: COMPLETE RENTAL ASSISTANCE (rental-assistance.html)
+   ========================================================================== */
+.assistance-layout-cap {
+  width: 100%;
+  max-width: 1190px;
+}
+
+.badge-in-progress {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+}
+
+.assistance-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.assistance-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.assistance-form-full {
+  grid-column: 1 / -1;
+}
+
+.assistance-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+
+.assistance-form-note {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.cancel-request-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--status-rejected-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cancel-request-btn:hover {
+  text-decoration: underline;
+}
+
+.action-closed-text {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.table-req-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.table-summary-cell {
+  max-width: 260px;
+  line-height: 1.45;
+}
+
+.table-notes-cell {
+  max-width: 240px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 1024px) {
+  .assistance-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .assistance-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assistance-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Visits &amp; Enquiries — Direct Door</title>
+    <link rel="stylesheet" href="../CSS/style.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+
+        <!-- FIXED LEFT SIDEBAR (250px) -->
+        <aside class="dashboard-sidebar" id="dashboardSidebar" aria-label="Tenant Navigation">
+            <div class="sidebar-header">
+                <a href="index.html" class="brand-logo">
+                    <span class="brand-logo-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                    </span>
+                    <span>Direct <em>Door</em></span>
+                </a>
+                <div class="sidebar-role-badge">
+                    <span class="badge badge-teal">Room Finder</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="tenant-dashboard.html" class="sidebar-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Dashboard Overview</span>
+                </a>
+
+                <a href="tenant-dashboard.html#saved-favourites" class="sidebar-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                    <span>Saved Favourites</span>
+                </a>
+
+                <a href="#my-enquiries" class="sidebar-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>My Enquiries</span>
+                </a>
+
+                <a href="tenant-visits-enquiries.html" class="sidebar-link active" aria-current="page">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Visit Requests</span>
+                </a>
+
+                <a href="rental-assistance.html" class="sidebar-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Rental Assistance</span>
+                </a>
+
+                <a href="subscriptions.html" class="sidebar-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                        <line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    <span>My Subscription</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="login.html" class="sidebar-link sidebar-logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="dashboard-main">
+
+            <!-- TOP HEADER BAR -->
+            <header class="dashboard-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="sidebar-menu-btn" id="sidebarToggleBtn" aria-label="Open Navigation"
+                        aria-expanded="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <h1 class="topbar-title">My Visits &amp; Enquiries</h1>
+                </div>
+
+                <div class="topbar-profile">
+                    <div class="topbar-profile-info">
+                        <span class="topbar-profile-name">Darshan Hegde</span>
+                        <span class="topbar-profile-role">Room Finder • Priority Plus</span>
+                    </div>
+                    <a href="tenant-dashboard.html" class="user-avatar" title="Darshan Hegde"
+                        aria-label="User Profile">DH</a>
+                </div>
+            </header>
+
+            <!-- MAIN CONTENT -->
+            <main class="dashboard-content">
+
+                <!-- TOP CARD: SCHEDULED PROPERTY VISITS -->
+                <section class="card visits-table-card" aria-labelledby="scheduledVisitsHeading">
+                    <div class="dashboard-section-header">
+                        <div>
+                            <h2 class="dashboard-section-title" id="scheduledVisitsHeading">Scheduled Property Visits
+                            </h2>
+                            <p class="text-muted">Track your requested property visit slots and owner responses</p>
+                        </div>
+                        <a href="browse.html" class="btn btn-outline btn-sm">Schedule New Visit</a>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Property Name &amp; Locality</th>
+                                    <th scope="col">Proposed Date &amp; Time</th>
+                                    <th scope="col">Owner Response / Revised Slot</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <span class="table-property-name">2 BHK Furnished Flat</span>
+                                        <span class="table-property-locality">Kothrud, Pune</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">20 Dec 2026</span>
+                                        <span class="table-sub-text">10:00 AM – 12:00 PM</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">Confirmed for 11:00 AM</span>
+                                        <span class="table-sub-text">Gate pass shared by owner</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-approved">Confirmed</span>
+                                    </td>
+                                    <td>
+                                        <a href="property-details.html?id=1" class="text-link">View Property</a>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <span class="table-property-name">2 BHK Parkview Residency Flat</span>
+                                        <span class="table-property-locality">Baner, Pune</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">22 Dec 2026</span>
+                                        <span class="table-sub-text">03:00 PM – 05:00 PM</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">Awaiting owner confirmation</span>
+                                        <span class="table-sub-text">Request sent 18 Dec 2026</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-pending">Pending</span>
+                                    </td>
+                                    <td>
+                                        <a href="property-details.html?id=2" class="text-link">View Property</a>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <span class="table-property-name">1 RK Studio Near IT Park Phase 1</span>
+                                        <span class="table-property-locality">Hinjewadi, Pune</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">24 Dec 2026</span>
+                                        <span class="table-sub-text">05:00 PM – 07:00 PM</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">Revised slot proposed: 26 Dec, 10:30 AM</span>
+                                        <span class="table-sub-text">Owner travelling this weekend</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-pending">Pending</span>
+                                    </td>
+                                    <td>
+                                        <a href="property-details.html?id=6" class="text-link">View Property</a>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <span class="table-property-name">Comfort Single &amp; Twin Co-Living PG</span>
+                                        <span class="table-property-locality">Viman Nagar, Pune</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">15 Dec 2026</span>
+                                        <span class="table-sub-text">12:00 PM – 02:00 PM</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-primary-text">Slot unavailable</span>
+                                        <span class="table-sub-text">Property currently reserved by another
+                                            tenant</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-rejected">Declined</span>
+                                    </td>
+                                    <td>
+                                        <a href="property-details.html?id=3" class="text-link">View Property</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- BOTTOM CARD: MY PROPERTY ENQUIRIES -->
+                <section class="card" id="my-enquiries" aria-labelledby="myEnquiriesHeading">
+                    <div class="dashboard-section-header">
+                        <div>
+                            <h2 class="dashboard-section-title" id="myEnquiriesHeading">My Property Enquiries</h2>
+                            <p class="text-muted">Direct conversations with verified room owners — zero brokerage</p>
+                        </div>
+                    </div>
+
+                    <div class="enquiry-threads-list">
+                        <!-- Thread 1 -->
+                        <article class="enquiry-thread-card">
+                            <div class="enquiry-thread-header">
+                                <div>
+                                    <h3 class="enquiry-property-title">2 BHK Furnished Flat</h3>
+                                    <p class="enquiry-property-meta">Kothrud, Pune • ₹18,000 / month</p>
+                                </div>
+                                <a href="property-details.html?id=1" class="text-link">View Property →</a>
+                            </div>
+
+                            <div class="enquiry-message-block">
+                                <div class="enquiry-message-meta">
+                                    <span class="enquiry-sender">You asked:</span>
+                                    <span class="enquiry-timestamp">17 Dec 2026, 04:15 PM</span>
+                                </div>
+                                <p class="enquiry-question-text">
+                                    Hi, is the covered parking slot included in the monthly rent, and is there a
+                                    lock-in period on the 11-month agreement? Looking to move in from 1st January.
+                                </p>
+                            </div>
+
+                            <div class="owner-reply-box">
+                                <div class="enquiry-message-meta">
+                                    <span class="owner-reply-label">Room Owner Reply • Rajesh Kulkarni</span>
+                                    <span class="enquiry-timestamp">17 Dec 2026, 06:40 PM</span>
+                                </div>
+                                <p class="owner-reply-text">
+                                    Hello Darshan, yes—one covered car and two-wheeler slot is included at no extra
+                                    charge. There is a 6-month lock-in period and 1-month notice after that. Happy to
+                                    walk you through the draft agreement during your visit on 20 Dec.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- Thread 2 -->
+                        <article class="enquiry-thread-card">
+                            <div class="enquiry-thread-header">
+                                <div>
+                                    <h3 class="enquiry-property-title">2 BHK Parkview Residency Flat</h3>
+                                    <p class="enquiry-property-meta">Baner, Pune • ₹24,000 / month</p>
+                                </div>
+                                <a href="property-details.html?id=2" class="text-link">View Property →</a>
+                            </div>
+
+                            <div class="enquiry-message-block">
+                                <div class="enquiry-message-meta">
+                                    <span class="enquiry-sender">You asked:</span>
+                                    <span class="enquiry-timestamp">18 Dec 2026, 11:20 AM</span>
+                                </div>
+                                <p class="enquiry-question-text">
+                                    Hello, are working professionals sharing the flat allowed? Also, does the society
+                                    charge any separate move-in or maintenance fee?
+                                </p>
+                            </div>
+
+                            <div class="owner-reply-box">
+                                <div class="enquiry-message-meta">
+                                    <span class="owner-reply-label">Room Owner Reply • Meera Deshmukh</span>
+                                    <span class="enquiry-timestamp">18 Dec 2026, 01:05 PM</span>
+                                </div>
+                                <p class="owner-reply-text">
+                                    Hi, yes, working professionals are welcome. Society maintenance is already included
+                                    in the ₹24,000 rent. Only standard electricity and Wi-Fi bills are separate.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- Thread 3 -->
+                        <article class="enquiry-thread-card">
+                            <div class="enquiry-thread-header">
+                                <div>
+                                    <h3 class="enquiry-property-title">1 RK Studio Near IT Park Phase 1</h3>
+                                    <p class="enquiry-property-meta">Hinjewadi, Pune • ₹12,500 / month</p>
+                                </div>
+                                <a href="property-details.html?id=6" class="text-link">View Property →</a>
+                            </div>
+
+                            <div class="enquiry-message-block">
+                                <div class="enquiry-message-meta">
+                                    <span class="enquiry-sender">You asked:</span>
+                                    <span class="enquiry-timestamp">18 Dec 2026, 03:50 PM</span>
+                                </div>
+                                <p class="enquiry-question-text">
+                                    Is there an option for a short video tour before visiting in person? Also, is
+                                    high-speed
+                                    fiber internet already installed in the flat?
+                                </p>
+                            </div>
+
+                            <div class="owner-reply-box awaiting">
+                                <div class="enquiry-message-meta">
+                                    <span class="owner-reply-label">Awaiting Room Owner Reply</span>
+                                    <span class="enquiry-timestamp">Sent today</span>
+                                </div>
+                                <p class="owner-reply-text">
+                                    The owner has been notified and will reply directly to this thread once reviewed.
+                                </p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Mobile sidebar drawer toggle
+        const sidebar = document.getElementById('dashboardSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            const isOpen = sidebar.classList.toggle('open');
+            overlay.classList.toggle('active', isOpen);
+            toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        overlay.addEventListener('click', closeSidebar);
+    </script>
+</body>
+
+</html>
