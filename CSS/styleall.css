@@ -1,0 +1,82 @@
+/* Direct Door — Shared Design System Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary: #1E3A8A;
+  --primary-hover: #1D4ED8;
+  --accent: #0D9488;
+  --accent-light: #CCFBF1;
+  --bg-main: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --text-dark: #0F172A;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+
+  /* Status Badge Colors */
+  --amber-bg: #FEF3C7;
+  --amber-text: #92400E;
+  --emerald-bg: #D1FAE5;
+  --emerald-text: #065F46;
+  --emerald-btn: #059669;
+  --emerald-btn-hover: #047857;
+  --rose-bg: #FEE2E2;
+  --rose-text: #991B1B;
+  --rose-btn: #DC2626;
+  --blue-bg: #DBEAFE;
+  --blue-text: #1E40AF;
+  --slate-bg: #F1F5F9;
+  --slate-text: #475569;
+  --admin-badge-bg: #0F172A;
+  --admin-badge-text: #F8FAFC;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable Card & Button Styles */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  padding: 24px;
+}
+
+.btn-primary {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

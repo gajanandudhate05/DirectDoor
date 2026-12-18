@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Door — Room Owners Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Shared Design System Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --primary-hover: #1D4ED8;
+      --accent: #0D9488;
+      --accent-light: #CCFBF1;
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-dark: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --emerald-bg: #D1FAE5;
+      --emerald-text: #065F46;
+      --rose-bg: #FEE2E2;
+      --rose-text: #991B1B;
+      --slate-bg: #F1F5F9;
+      --slate-text: #475569;
+      --admin-badge-bg: #0F172A;
+      --admin-badge-text: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed Left Sidebar (250px) */
+    .sidebar {
+      width: 250px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .role-badge-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--admin-badge-bg);
+      color: var(--admin-badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin: 0 8px 20px;
+      width: fit-content;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+    }
+
+    .nav-link.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .nav-link.logout {
+      color: var(--rose-text);
+    }
+
+    .nav-link.logout:hover {
+      background-color: var(--rose-bg);
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      margin-left: 250px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header Bar */
+    .top-header {
+      min-height: 76px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-title-group h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.015em;
+    }
+
+    .header-title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      width: 320px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input,
+    .filter-select {
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg-card);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-dark);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0 12px 0 38px;
+    }
+
+    .filter-select {
+      padding: 0 14px;
+      min-width: 140px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .search-input:focus,
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+    }
+
+    /* Page Content */
+    .content-area {
+      padding: 28px 32px 48px;
+      max-width: 1190px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Master-Detail Grid (40% Left / 60% Right) */
+    .master-detail-grid {
+      display: grid;
+      grid-template-columns: 4fr 6fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    /* Left Panel: Scrollable Owner List */
+    .owners-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 600px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .owner-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-left: 4px solid transparent;
+      background-color: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .owner-item:hover {
+      background-color: var(--bg-main);
+    }
+
+    .owner-item.selected {
+      background-color: #EFF6FF;
+      border-color: #BFDBFE;
+      border-left-color: var(--primary);
+    }
+
+    .owner-item.hidden {
+      display: none;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #E0E7FF;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .owner-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .owner-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .owner-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald-text);
+      flex-shrink: 0;
+    }
+
+    .status-dot::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #10B981;
+    }
+
+    .status-dot.inactive {
+      color: var(--slate-text);
+    }
+
+    .status-dot.inactive::before {
+      background-color: #94A3B8;
+    }
+
+    .owner-contact {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+
+    .prop-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    /* Right Panel: Selected Owner Detail */
+    .owner-summary-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .owner-summary-left h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .verified-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .verified-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .teal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--accent-light);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Stacked Property Items */
+    .properties-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .property-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      background-color: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .property-main {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .property-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .property-rent {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .property-rent span {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .badges-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-emerald {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+    }
+
+    .pill-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .pill-slate {
+      background-color: var(--slate-bg);
+      color: var(--slate-text);
+      border: 1px solid var(--border);
+    }
+
+    .pill-blue {
+      background-color: #DBEAFE;
+      color: #1E40AF;
+    }
+
+    .btn-primary {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .master-detail-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-box {
+        width: 240px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        display: none;
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .top-header,
+      .content-area {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .search-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Left Sidebar (250px) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <span class="brand-text">Direct Door</span>
+    </div>
+
+    <div class="role-badge-admin">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      Platform Admin
+    </div>
+
+    <ul class="nav-list">
+      <li>
+        <a href="admin-dashboard.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Dashboard Overview
+        </a>
+      </li>
+      <li>
+        <a href="admin-owners.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Room Owners
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          Property Approvals
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Rental Assistance Queue
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Complaints Review
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          Subscription Plans
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="header-title-group">
+        <h1>Room Owners Directory</h1>
+        <p>Inspect registered room owners and review all properties under each account</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="ownerSearch"
+            class="search-input"
+            placeholder="Search owner by name, email, or phone..."
+            oninput="filterOwners()"
+          />
+        </div>
+
+        <select id="statusFilter" class="filter-select" onchange="filterOwners()" aria-label="Filter owners by status">
+          <option value="all">All Owners</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="master-detail-grid">
+
+        <!-- Left Card (40%): All Room Owners (42) -->
+        <section class="card" aria-label="All Room Owners">
+          <div class="panel-header">
+            <h2 class="panel-title">All Room Owners (42)</h2>
+          </div>
+
+          <div class="owners-list" id="ownersList">
+            <!-- Owner 1 (Selected by Default) -->
+            <div class="owner-item selected" data-status="active" data-search="rajesh sharma rajesh.sharma@example.com +91 98220 44510" onclick="selectOwner(this)">
+              <div class="avatar">RS</div>
+              <div class="owner-details">
+                <div class="owner-name-row">
+                  <span class="owner-name">Rajesh Sharma</span>
+                  <span class="status-dot">Active</span>
+                </div>
+                <div class="owner-contact">rajesh.sharma@example.com · +91 98220 44510</div>
+                <span class="prop-count-pill">3 Properties</span>
+              </div>
+            </div>
+
+            <!-- Owner 2 -->
+            <div class="owner-item" data-status="active" data-search="meera kulkarni meera.k@example.com +91 98231 78214" onclick="selectOwner(this)">
+              <div class="avatar" style="background:#CCFBF1;color:#0D9488;">MK</div>
+              <div class="owner-details">
+                <div class="owner-name-row">
+                  <span class="owner-name">Meera Kulkarni</span>
+                  <span class="status-dot">Active</span>
+                </div>
+                <div class="owner-contact">meera.k@example.com · +91 98231 78214</div>
+                <span class="prop-count-pill">2 Properties</span>
+              </div>
+            </div>
+
+            <!-- Owner 3 -->
+            <div class="owner-item" data-status="active" data-search="suresh deshpande suresh.d@example.com +91 97640 19822" onclick="selectOwner(this)">
+              <div class="avatar" style="background:#FEF3C7;color:#92400E;">SD</div>
+              <div class="owner-details">
+                <div class="owner-name-row">
+                  <span class="owner-name">Suresh Deshpande</span>
+                  <span class="status-dot">Active</span>
+                </div>
+                <div class="owner-contact">suresh.d@example.com · +91 97640 19822</div>
+                <span class="prop-count-pill">1 Property</span>
+              </div>
+            </div>
+
+            <!-- Owner 4 -->
+            <div class="owner-item" data-status="inactive" data-search="vikram joshi vikram.joshi@example.com +91 98500 33109" onclick="selectOwner(this)">
+              <div class="avatar" style="background:#F1F5F9;color:#475569;">VJ</div>
+              <div class="owner-details">
+                <div class="owner-name-row">
+                  <span class="owner-name">Vikram Joshi</span>
+                  <span class="status-dot inactive">Inactive</span>
+                </div>
+                <div class="owner-contact">vikram.joshi@example.com · +91 98500 33109</div>
+                <span class="prop-count-pill">2 Properties</span>
+              </div>
+            </div>
+
+            <!-- Owner 5 -->
+            <div class="owner-item" data-status="active" data-search="sunita patil sunita.patil@example.com +91 94220 55401" onclick="selectOwner(this)">
+              <div class="avatar" style="background:#D1FAE5;color:#065F46;">SP</div>
+              <div class="owner-details">
+                <div class="owner-name-row">
+                  <span class="owner-name">Sunita Patil</span>
+                  <span class="status-dot">Active</span>
+                </div>
+                <div class="owner-contact">sunita.patil@example.com · +91 94220 55401</div>
+                <span class="prop-count-pill">4 Properties</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Card (60%): Properties Registered by Selected Owner -->
+        <section class="card" aria-label="Registered Properties Detail">
+          <div class="owner-summary-header">
+            <div class="owner-summary-left">
+              <h2>Properties Registered by Rajesh Sharma (3)</h2>
+              <div class="verified-meta">
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                  rajesh.sharma@example.com
+                </span>
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  +91 98220 44510
+                </span>
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  Member since Jan 2026
+                </span>
+              </div>
+            </div>
+            <span class="teal-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Active Owner
+            </span>
+          </div>
+
+          <div class="properties-stack">
+            <!-- Property 1 -->
+            <div class="property-item">
+              <div class="property-main">
+                <div class="property-title">2 BHK Furnished Flat in Kothrud</div>
+                <div class="property-rent">₹18,000<span>/mo</span></div>
+                <div class="badges-row">
+                  <span class="pill pill-emerald">Approved</span>
+                  <span class="pill pill-blue">Available</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property 2 -->
+            <div class="property-item">
+              <div class="property-main">
+                <div class="property-title">1 RK Studio Room near Karve Nagar</div>
+                <div class="property-rent">₹9,500<span>/mo</span></div>
+                <div class="badges-row">
+                  <span class="pill pill-amber">Pending Review</span>
+                </div>
+              </div>
+              <button class="btn-primary" type="button">Review Listing</button>
+            </div>
+
+            <!-- Property 3 -->
+            <div class="property-item">
+              <div class="property-main">
+                <div class="property-title">Twin Sharing PG Room in Baner</div>
+                <div class="property-rent">₹7,000<span>/mo</span></div>
+                <div class="badges-row">
+                  <span class="pill pill-emerald">Approved</span>
+                  <span class="pill pill-slate">Rented Out</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function selectOwner(element) {
+      document.querySelectorAll('.owner-item').forEach(item => item.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    function filterOwners() {
+      const query = document.getElementById('ownerSearch').value.toLowerCase().trim();
+      const status = document.getElementById('statusFilter').value;
+
+      document.querySelectorAll('.owner-item').forEach(item => {
+        const matchesText = item.dataset.search.includes(query);
+        const matchesStatus = status === 'all' || item.dataset.status === status;
+
+        if (matchesText && matchesStatus) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

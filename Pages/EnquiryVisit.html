@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Door — Tenant Enquiries & Visit Requests</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --primary-hover: #1D4ED8;
+      --accent: #0D9488;
+      --accent-light: #CCFBF1;
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-dark: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --emerald-bg: #D1FAE5;
+      --emerald-text: #065F46;
+      --emerald-btn: #059669;
+      --emerald-btn-hover: #047857;
+      --rose-bg: #FEE2E2;
+      --rose-text: #991B1B;
+      --blue-bg: #DBEAFE;
+      --blue-text: #1E40AF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sidebar (250px Fixed) */
+    .sidebar {
+      width: 250px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--accent-light);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin: 0 8px 20px;
+      width: fit-content;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+    }
+
+    .nav-link.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .nav-link.logout {
+      color: var(--rose-text);
+    }
+
+    .nav-link.logout:hover {
+      background-color: var(--rose-bg);
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      margin-left: 250px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header Bar */
+    .top-header {
+      height: 76px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-title-group h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.015em;
+    }
+
+    .header-title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-main);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      height: 36px;
+      padding: 0 16px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-dark);
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Page Content */
+    .content-area {
+      padding: 28px 32px 48px;
+      max-width: 1190px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Unified Interaction Card */
+    .interaction-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+      transition: border-color 0.15s ease;
+    }
+
+    .interaction-card.hidden {
+      display: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tenant-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #EFF6FF;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #BFDBFE;
+      flex-shrink: 0;
+    }
+
+    .tenant-meta h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tenant-phone {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .property-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #F0FDFA;
+      color: var(--accent);
+      border: 1px solid #99F6E4;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .pill-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .pill-emerald {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+    }
+
+    .pill-rose {
+      background-color: var(--rose-bg);
+      color: var(--rose-text);
+    }
+
+    .pill-blue {
+      background-color: var(--blue-bg);
+      color: var(--blue-text);
+    }
+
+    /* Two-column Split Grid */
+    .card-body-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+    }
+
+    .sub-panel {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sub-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sub-panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .visit-slot-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slot-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background-color: #EFF6FF;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .slot-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slot-datetime {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-top: 2px;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    /* Buttons & Inputs (42px height, 8px radius) */
+    .btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn:focus-visible,
+    .reply-input:focus-visible,
+    .modal-input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald-btn);
+      color: #FFFFFF;
+    }
+
+    .btn-emerald:hover {
+      background-color: var(--emerald-btn-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-card);
+      color: var(--text-dark);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background-color: #F1F5F9;
+    }
+
+    .btn-danger-outline {
+      background-color: var(--bg-card);
+      color: var(--rose-text);
+      border-color: #FECACA;
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--rose-bg);
+    }
+
+    /* Enquiry Thread Bubbles */
+    .thread-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .message-bubble {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 92%;
+    }
+
+    .bubble-tenant {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-dark);
+      align-self: flex-start;
+      border-top-left-radius: 2px;
+    }
+
+    .bubble-owner {
+      background-color: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: var(--primary);
+      align-self: flex-end;
+      border-top-right-radius: 2px;
+    }
+
+    .bubble-meta {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .reply-form {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .reply-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-dark);
+      background-color: var(--bg-card);
+    }
+
+    .reply-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-box h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--text-dark);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .card-body-grid {
+        grid-template-columns: 1fr;
+      }
+      .top-header {
+        flex-direction: column;
+        align-items: flex-start;
+        height: auto;
+        padding: 16px 24px;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Left Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <span class="brand-text">Direct Door</span>
+    </div>
+
+    <div class="role-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      Room Owner
+    </div>
+
+    <ul class="nav-list">
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Dashboard Overview
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          My Properties
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+          Add New Property
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          Enquiries & Visits
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          Subscription
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="header-title-group">
+        <h1>Tenant Enquiries & Visit Requests</h1>
+        <p>Unified view combining each tenant's property visit slot and enquiry thread</p>
+      </div>
+
+      <div class="filter-tabs" role="tablist">
+        <button class="tab-btn active" onclick="filterCards('all', this)">All (4)</button>
+        <button class="tab-btn" onclick="filterCards('pending', this)">Pending Action (2)</button>
+        <button class="tab-btn" onclick="filterCards('confirmed', this)">Confirmed (2)</button>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- Card 1: Both Visit Request + Enquiry -->
+      <article class="interaction-card" data-status="pending" id="card-1">
+        <div class="card-header">
+          <div class="tenant-info">
+            <div class="avatar">RK</div>
+            <div class="tenant-meta">
+              <h2>Rohan Kulkarni</h2>
+              <div class="tenant-phone">+91 98230 11223</div>
+            </div>
+            <span class="property-tag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              2 BHK Spacious Flat in Kothrud
+            </span>
+          </div>
+          <span class="status-pill pill-amber" id="card1-header-pill">Action Required</span>
+        </div>
+
+        <div class="card-body-grid">
+          <!-- Left: Scheduled Visit Request -->
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <span class="sub-panel-title">Scheduled Visit Request</span>
+              <span class="status-pill pill-amber" id="card1-visit-badge">Pending</span>
+            </div>
+
+            <div class="visit-slot-box">
+              <div class="slot-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              </div>
+              <div>
+                <div class="slot-label">Proposed Date & Time</div>
+                <div class="slot-datetime" id="card1-slot-text">Dec 20, 2026 at 11:00 AM</div>
+              </div>
+            </div>
+
+            <div class="action-row" id="card1-actions">
+              <button class="btn btn-emerald" onclick="updateVisitStatus('card-1', 'accepted')">Accept Visit</button>
+              <button class="btn btn-outline" onclick="openRescheduleModal('card1-slot-text', 'Rohan Kulkarni')">Propose New Time</button>
+              <button class="btn btn-danger-outline" onclick="updateVisitStatus('card-1', 'declined')">Decline</button>
+            </div>
+          </div>
+
+          <!-- Right: Enquiry Thread -->
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <span class="sub-panel-title">Enquiry Thread from Same Tenant</span>
+            </div>
+
+            <div class="thread-messages" id="thread-1">
+              <div class="message-bubble bubble-tenant">
+                Is covered two-wheeler parking included in the monthly rent, and is family/bachelor allowed?
+                <span class="bubble-meta">Rohan Kulkarni • Today, 10:15 AM</span>
+              </div>
+            </div>
+
+            <form class="reply-form" onsubmit="sendReply(event, 'thread-1', 'input-1')">
+              <input type="text" id="input-1" class="reply-input" placeholder="Write a reply to Rohan..." required />
+              <button type="submit" class="btn btn-primary">Send Reply</button>
+            </form>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Visit Confirmed + Answered Enquiry -->
+      <article class="interaction-card" data-status="confirmed" id="card-2">
+        <div class="card-header">
+          <div class="tenant-info">
+            <div class="avatar" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;">SD</div>
+            <div class="tenant-meta">
+              <h2>Sneha Deshmukh</h2>
+              <div class="tenant-phone">+91 97654 33410</div>
+            </div>
+            <span class="property-tag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              2 BHK Spacious Flat in Kothrud
+            </span>
+          </div>
+          <span class="status-pill pill-emerald">Visit Confirmed</span>
+        </div>
+
+        <div class="card-body-grid">
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <span class="sub-panel-title">Scheduled Visit Request</span>
+              <span class="status-pill pill-emerald">Confirmed</span>
+            </div>
+
+            <div class="visit-slot-box">
+              <div class="slot-icon" style="background:#D1FAE5;color:#065F46;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              </div>
+              <div>
+                <div class="slot-label">Confirmed Visit Slot</div>
+                <div class="slot-datetime">Dec 22, 2026 at 4:30 PM</div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="btn btn-outline" onclick="openRescheduleModal(null, 'Sneha Deshmukh')">Reschedule Slot</button>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <span class="sub-panel-title">Enquiry Thread from Same Tenant</span>
+            </div>
+
+            <div class="thread-messages" id="thread-2">
+              <div class="message-bubble bubble-tenant">
+                Is the apartment available for immediate possession from January 1st? What is the security deposit?
+                <span class="bubble-meta">Sneha Deshmukh • Yesterday, 6:40 PM</span>
+              </div>
+              <div class="message-bubble bubble-owner">
+                Yes, it is ready to move in from Jan 1st. The refundable security deposit is 2 months' rent. Looking forward to meeting you on Dec 22!
+                <span class="bubble-meta">You • Yesterday, 7:15 PM</span>
+              </div>
+            </div>
+
+            <form class="reply-form" onsubmit="sendReply(event, 'thread-2', 'input-2')">
+              <input type="text" id="input-2" class="reply-input" placeholder="Send a follow-up message..." required />
+              <button type="submit" class="btn btn-primary">Send Reply</button>
+            </form>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3: Enquiry Only (Full-Width Message Block) -->
+      <article class="interaction-card" data-status="pending" id="card-3">
+        <div class="card-header">
+          <div class="tenant-info">
+            <div class="avatar" style="background:#EFF6FF;color:#1E40AF;border-color:#BFDBFE;">AJ</div>
+            <div class="tenant-meta">
+              <h2>Amit Joshi</h2>
+              <div class="tenant-phone">+91 98501 77829</div>
+            </div>
+            <span class="property-tag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              1 RK Studio near Karve Nagar
+            </span>
+          </div>
+          <span class="status-pill pill-blue">Enquiry Only</span>
+        </div>
+
+        <div class="sub-panel">
+          <div class="sub-panel-header">
+            <span class="sub-panel-title">Direct Enquiry (No Visit Requested Yet)</span>
+          </div>
+
+          <div class="thread-messages" id="thread-3">
+            <div class="message-bubble bubble-tenant" style="max-width:100%;">
+              Hi, I am a working professional relocating to Pune next week. Is Wi-Fi and housekeeping available as an add-on for the 1 RK Studio? Can we schedule a quick call before booking a visit?
+              <span class="bubble-meta">Amit Joshi • Today, 1:05 PM</span>
+            </div>
+          </div>
+
+          <form class="reply-form" onsubmit="sendReply(event, 'thread-3', 'input-3')">
+            <input type="text" id="input-3" class="reply-input" placeholder="Reply to Amit's enquiry..." required />
+            <button type="submit" class="btn btn-primary">Send Reply</button>
+          </form>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <!-- Propose New Time Modal -->
+  <div class="modal-backdrop" id="rescheduleModal">
+    <div class="modal-box">
+      <h3>Propose New Visit Time</h3>
+      <p id="modalTenantText">Suggest an alternate slot for the property visit.</p>
+      <form onsubmit="submitReschedule(event)">
+        <div class="form-group">
+          <label for="newDate">New Date</label>
+          <input type="date" id="newDate" class="modal-input" value="2026-12-23" required />
+        </div>
+        <div class="form-group">
+          <label for="newTime">New Time</label>
+          <input type="time" id="newTime" class="modal-input" value="15:00" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeRescheduleModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let activeSlotElementId = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function filterCards(status, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.interaction-card').forEach(card => {
+        if (status === 'all' || card.dataset.status === status) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function updateVisitStatus(cardId, action) {
+      const headerPill = document.getElementById('card1-header-pill');
+      const visitBadge = document.getElementById('card1-visit-badge');
+      const card = document.getElementById(cardId);
+      const actions = document.getElementById('card1-actions');
+
+      if (action === 'accepted') {
+        headerPill.className = 'status-pill pill-emerald';
+        headerPill.textContent = 'Visit Confirmed';
+        visitBadge.className = 'status-pill pill-emerald';
+        visitBadge.textContent = 'Confirmed';
+        card.dataset.status = 'confirmed';
+        actions.innerHTML = `<span style="font-size:13px;font-weight:600;color:#065F46;">Visit slot accepted and tenant notified.</span>`;
+        showToast('Visit request accepted for Rohan Kulkarni.');
+      } else {
+        headerPill.className = 'status-pill pill-rose';
+        headerPill.textContent = 'Visit Declined';
+        visitBadge.className = 'status-pill pill-rose';
+        visitBadge.textContent = 'Declined';
+        actions.innerHTML = `<span style="font-size:13px;font-weight:600;color:#991B1B;">Visit request declined.</span>`;
+        showToast('Visit request declined.');
+      }
+    }
+
+    function sendReply(event, threadId, inputId) {
+      event.preventDefault();
+      const input = document.getElementById(inputId);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const thread = document.getElementById(threadId);
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const bubble = document.createElement('div');
+      bubble.className = 'message-bubble bubble-owner';
+      bubble.innerHTML = `${text}<span class="bubble-meta">You • Just now (${now})</span>`;
+      thread.appendChild(bubble);
+
+      input.value = '';
+      showToast('Reply sent to tenant.');
+    }
+
+    function openRescheduleModal(slotElementId, tenantName) {
+      activeSlotElementId = slotElementId;
+      document.getElementById('modalTenantText').textContent = `Suggest a new date and time for ${tenantName}.`;
+      document.getElementById('rescheduleModal').classList.add('open');
+    }
+
+    function closeRescheduleModal() {
+      document.getElementById('rescheduleModal').classList.remove('open');
+    }
+
+    function submitReschedule(event) {
+      event.preventDefault();
+      const dateVal = document.getElementById('newDate').value;
+      const timeVal = document.getElementById('newTime').value;
+
+      if (activeSlotElementId && dateVal && timeVal) {
+        const dt = new Date(`${dateVal}T${timeVal}`);
+        const formatted = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+                          ' at ' +
+                          dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        document.getElementById(activeSlotElementId).textContent = formatted;
+      }
+
+      closeRescheduleModal();
+      showToast('New visit time proposed to tenant.');
+    }
+  </script>
+</body>
+</html>

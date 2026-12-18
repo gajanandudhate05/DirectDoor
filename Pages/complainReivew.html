@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Door — Property & User Complaints</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Shared Design System Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --primary-hover: #1D4ED8;
+      --accent: #0D9488;
+      --accent-light: #CCFBF1;
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-dark: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --emerald-bg: #D1FAE5;
+      --emerald-text: #065F46;
+      --rose-bg: #FEE2E2;
+      --rose-text: #991B1B;
+      --admin-badge-bg: #0F172A;
+      --admin-badge-text: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed Left Sidebar (250px) */
+    .sidebar {
+      width: 250px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .role-badge-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--admin-badge-bg);
+      color: var(--admin-badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin: 0 8px 20px;
+      width: fit-content;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+    }
+
+    .nav-link.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .nav-link.logout {
+      color: var(--rose-text);
+    }
+
+    .nav-link.logout:hover {
+      background-color: var(--rose-bg);
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      margin-left: 250px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header Bar */
+    .top-header {
+      min-height: 76px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-title-group h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.015em;
+    }
+
+    .header-title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .admin-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .profile-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--admin-badge-bg);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Content Area */
+    .content-area {
+      padding: 28px 32px 48px;
+      max-width: 1190px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Complaints Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-main);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-left: 3px solid transparent;
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background-color: #F8FAFC;
+    }
+
+    tbody tr.selected {
+      background-color: #EFF6FF;
+      border-left-color: var(--primary);
+    }
+
+    tbody td {
+      font-size: 13px;
+      color: var(--text-dark);
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cmp-id {
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .prop-title {
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .reason-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .badge-open {
+      background-color: var(--rose-bg);
+      color: var(--rose-text);
+    }
+
+    .badge-resolved {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+    }
+
+    /* Buttons & Inputs */
+    .btn-sm {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      background-color: #EFF6FF;
+      border-color: #BFDBFE;
+    }
+
+    .btn-primary {
+      height: 42px;
+      padding: 0 22px;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:focus-visible,
+    .btn-sm:focus-visible,
+    .form-textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Resolution Card */
+    .complaint-desc-box {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--rose-text);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .desc-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .desc-meta strong {
+      color: var(--text-dark);
+    }
+
+    .desc-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-dark);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-dark);
+      background-color: var(--bg-card);
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+    }
+
+    .resolution-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 8px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--text-dark);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .sidebar {
+        display: none;
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .top-header,
+      .content-area {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Left Sidebar (250px) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <span class="brand-text">Direct Door</span>
+    </div>
+
+    <div class="role-badge-admin">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      Platform Admin
+    </div>
+
+    <ul class="nav-list">
+      <li>
+        <a href="admin-dashboard.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Dashboard Overview
+        </a>
+      </li>
+      <li>
+        <a href="admin-owners.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Room Owners
+        </a>
+      </li>
+      <li>
+        <a href="admin-approvals.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          Property Approvals
+        </a>
+      </li>
+      <li>
+        <a href="admin-assistance-queue.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Rental Assistance Queue
+        </a>
+      </li>
+      <li>
+        <a href="admin-complaints.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Complaints Review
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          Subscription Plans
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="header-title-group">
+        <h1>Property & User Complaints</h1>
+        <p>Investigate reported listings, review tenant feedback, and take moderation action</p>
+      </div>
+
+      <div class="admin-profile">
+        <span class="profile-name">Admin User</span>
+        <div class="profile-avatar">AD</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- Main Data Table Card -->
+      <section class="card" aria-label="Complaints Data Table">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Reported Complaints</h2>
+            <p class="card-subtitle">Click "Inspect & Resolve" on any row to review details below</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Complaint ID</th>
+                <th>Reported Property Title</th>
+                <th>Reporter (Tenant Name)</th>
+                <th>Complaint Reason</th>
+                <th>Date Submitted</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="complaintsTableBody">
+              <tr class="selected" data-id="CMP-22" data-prop="2 BHK Spacious Flat in Kothrud" data-reporter="Rohan Kulkarni" data-reason="Incorrect rent listed" data-date="Dec 17, 2026" data-status="Open" data-desc="The listing on Direct Door shows a monthly rent of ₹18,000, but when I contacted the owner during the visit, he asked for ₹22,000 plus ₹1,500 monthly maintenance. Please verify the actual rent so other tenants aren't misled." data-notes="">
+                <td class="cmp-id">#CMP-22</td>
+                <td class="prop-title">2 BHK Spacious Flat in Kothrud</td>
+                <td>Rohan Kulkarni</td>
+                <td><span class="reason-pill">Incorrect rent listed</span></td>
+                <td>Dec 17, 2026</td>
+                <td><span class="status-badge badge-open">Open</span></td>
+                <td><button type="button" class="btn-sm" onclick="inspectComplaint(this)">Inspect & Resolve</button></td>
+              </tr>
+
+              <tr data-id="CMP-21" data-prop="1 RK Studio near Karve Nagar" data-reporter="Amit Joshi" data-reason="Owner unresponsive" data-date="Dec 16, 2026" data-status="Open" data-desc="I sent two visit requests and called the listed phone number three times over the last 4 days, but the owner has not responded or updated the listing availability." data-notes="">
+                <td class="cmp-id">#CMP-21</td>
+                <td class="prop-title">1 RK Studio near Karve Nagar</td>
+                <td>Amit Joshi</td>
+                <td><span class="reason-pill">Owner unresponsive</span></td>
+                <td>Dec 16, 2026</td>
+                <td><span class="status-badge badge-open">Open</span></td>
+                <td><button type="button" class="btn-sm" onclick="inspectComplaint(this)">Inspect & Resolve</button></td>
+              </tr>
+
+              <tr data-id="CMP-20" data-prop="Twin Sharing PG Room in Baner" data-reporter="Sneha Deshmukh" data-reason="Photos don't match room" data-date="Dec 14, 2026" data-status="Resolved" data-desc="The uploaded photos showed newly renovated rooms with study tables, whereas the actual room offered during inspection was much older without furniture." data-notes="Owner updated listing with current photos and acknowledged the warning.">
+                <td class="cmp-id">#CMP-20</td>
+                <td class="prop-title">Twin Sharing PG Room in Baner</td>
+                <td>Sneha Deshmukh</td>
+                <td><span class="reason-pill">Photos don't match room</span></td>
+                <td>Dec 14, 2026</td>
+                <td><span class="status-badge badge-resolved">Resolved</span></td>
+                <td><button type="button" class="btn-sm" onclick="inspectComplaint(this)">Inspect & Resolve</button></td>
+              </tr>
+
+              <tr data-id="CMP-19" data-prop="1 BHK Family Home in Warje" data-reporter="Priya Nair" data-reason="Misleading parking info" data-date="Dec 12, 2026" data-status="Resolved" data-desc="Listing mentioned covered 4-wheeler parking, but society only allows open two-wheeler parking for tenants." data-notes="Property amenities corrected to 2-wheeler parking only. Tenant informed.">
+                <td class="cmp-id">#CMP-19</td>
+                <td class="prop-title">1 BHK Family Home in Warje</td>
+                <td>Priya Nair</td>
+                <td><span class="reason-pill">Misleading parking info</span></td>
+                <td>Dec 12, 2026</td>
+                <td><span class="status-badge badge-resolved">Resolved</span></td>
+                <td><button type="button" class="btn-sm" onclick="inspectComplaint(this)">Inspect & Resolve</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Inline Resolution Card -->
+      <section class="card" id="resolutionCard" aria-label="Resolve Complaint">
+        <div class="card-header">
+          <h2 class="card-title" id="resolveTitle">Resolve Complaint #CMP-22</h2>
+          <span class="status-badge badge-open" id="resolveStatusBadge">Open</span>
+        </div>
+
+        <div class="complaint-desc-box">
+          <div class="desc-meta">
+            <span>Property: <strong id="resolveProp">2 BHK Spacious Flat in Kothrud</strong></span>
+            <span>Reported by: <strong id="resolveReporter">Rohan Kulkarni</strong></span>
+            <span>Reason: <strong id="resolveReason">Incorrect rent listed</strong></span>
+            <span>Submitted: <strong id="resolveDate">Dec 17, 2026</strong></span>
+          </div>
+          <p class="desc-text" id="resolveDesc">
+            The listing on Direct Door shows a monthly rent of ₹18,000, but when I contacted the owner during the visit, he asked for ₹22,000 plus ₹1,500 monthly maintenance. Please verify the actual rent so other tenants aren't misled.
+          </p>
+        </div>
+
+        <form onsubmit="markResolved(event)">
+          <div class="form-group">
+            <label for="adminNotes">Admin Internal Notes</label>
+            <textarea
+              id="adminNotes"
+              class="form-textarea"
+              placeholder="Document investigation findings, owner contact summary, or corrective actions taken..."
+            ></textarea>
+          </div>
+
+          <div class="resolution-footer">
+            <label class="checkbox-label">
+              <input type="checkbox" id="suspendProperty" />
+              Hide/Suspend Reported Property
+            </label>
+
+            <button type="submit" class="btn-primary">Mark Complaint Resolved</button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let activeRow = document.querySelector('#complaintsTableBody tr.selected');
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function inspectComplaint(btn) {
+      const row = btn.closest('tr');
+      document.querySelectorAll('#complaintsTableBody tr').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+      activeRow = row;
+
+      const isOpen = row.dataset.status === 'Open';
+      document.getElementById('resolveTitle').textContent = `Resolve Complaint #${row.dataset.id}`;
+      document.getElementById('resolveProp').textContent = row.dataset.prop;
+      document.getElementById('resolveReporter').textContent = row.dataset.reporter;
+      document.getElementById('resolveReason').textContent = row.dataset.reason;
+      document.getElementById('resolveDate').textContent = row.dataset.date;
+      document.getElementById('resolveDesc').textContent = row.dataset.desc;
+      document.getElementById('adminNotes').value = row.dataset.notes || '';
+      document.getElementById('suspendProperty').checked = false;
+
+      const badge = document.getElementById('resolveStatusBadge');
+      badge.textContent = row.dataset.status;
+      badge.className = `status-badge ${isOpen ? 'badge-open' : 'badge-resolved'}`;
+
+      document.getElementById('resolutionCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function markResolved(event) {
+      event.preventDefault();
+      if (!activeRow) return;
+
+      const notes = document.getElementById('adminNotes').value.trim();
+      const suspended = document.getElementById('suspendProperty').checked;
+
+      activeRow.dataset.status = 'Resolved';
+      activeRow.dataset.notes = notes;
+
+      const tableBadge = activeRow.querySelector('.status-badge');
+      tableBadge.textContent = 'Resolved';
+      tableBadge.className = 'status-badge badge-resolved';
+
+      const cardBadge = document.getElementById('resolveStatusBadge');
+      cardBadge.textContent = 'Resolved';
+      cardBadge.className = 'status-badge badge-resolved';
+
+      showToast(
+        suspended
+          ? `Complaint #${activeRow.dataset.id} resolved and property suspended.`
+          : `Complaint #${activeRow.dataset.id} marked as resolved.`
+      );
+    }
+  </script>
+</body>
+</html>
