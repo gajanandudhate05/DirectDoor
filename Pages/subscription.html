@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Plans & Membership - Direct Door</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-light: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --teal-primary: #0f766e;
+      --teal-accent: #0d9488;
+      --teal-soft-bg: #f0fdfa;
+      --teal-icon-bg: #ccfbf1;
+      --navy-primary: #1e3a8a;
+      --navy-hover: #1e40af;
+      --info-bg: #eff6ff;
+      --info-border: #dbeafe;
+      --info-text: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 24px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--teal-primary);
+    }
+
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 10px 10px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: #f1f5f9;
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background-color: var(--teal-soft-bg);
+      color: var(--teal-primary);
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background-color: var(--border-light);
+      margin: 14px 10px;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 36px 44px;
+      max-width: 1200px;
+    }
+
+    .page-header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #e2e8f0;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .section-heading {
+      margin-bottom: 16px;
+    }
+
+    .section-heading h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .section-heading p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Active Membership Banner */
+    .active-banner {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--teal-accent);
+      border-radius: 12px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .active-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .crown-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: var(--teal-icon-bg);
+      color: var(--teal-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .active-meta-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--teal-primary);
+      margin-bottom: 2px;
+    }
+
+    .active-plan-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .active-plan-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      background-color: var(--teal-soft-bg);
+      color: var(--teal-primary);
+      border: 1px solid #99f6e4;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Plans Grid */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .plan-card {
+      position: relative;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .plan-card.popular {
+      border: 2px solid var(--navy-primary);
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.08);
+    }
+
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      right: 18px;
+      background-color: var(--teal-accent);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .plan-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .plan-price {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      margin-bottom: 4px;
+    }
+
+    .plan-duration {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .plan-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+      flex-grow: 1;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .feature-list svg {
+      width: 16px;
+      height: 16px;
+      color: var(--teal-accent);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-outline {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-current {
+      background-color: #ffffff;
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      cursor: default;
+    }
+
+    .btn-primary {
+      background-color: var(--navy-primary);
+      border: 1px solid var(--navy-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--navy-hover);
+      border-color: var(--navy-hover);
+    }
+
+    /* Info Notice */
+    .info-notice {
+      background-color: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.8rem;
+      color: var(--info-text);
+      line-height: 1.5;
+    }
+
+    .info-notice strong {
+      font-weight: 700;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .plans-grid {
+        grid-template-columns: 1fr;
+      }
+      .main-content {
+        padding: 24px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <a href="#" class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 4h3a2 2 0 0 1 2 2v14" />
+        <path d="M2 20h3" />
+        <path d="M13 20h9" />
+        <path d="M10 12v.01" />
+        <path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z" />
+      </svg>
+      <span>Direct Door.</span>
+    </a>
+
+    <div class="nav-label">Tenant Account</div>
+    <ul class="nav-list">
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
+          Browse Rentals
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Favourites
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          My Enquiries
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          My Visits
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z"/><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7"/></svg>
+          Rental Assistance
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          My Subscription
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          My Profile
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-divider"></div>
+    <a href="#" class="nav-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <h1>Subscription Plans & Membership</h1>
+      <div class="user-badge">
+        <span class="avatar">G</span>
+        <span>Gajanan Dudhate</span>
+      </div>
+    </header>
+
+    <section class="section-heading">
+      <h2>Choose Your Membership</h2>
+      <p>Find your perfect rental with the right assistance and subscription benefits.</p>
+    </section>
+
+    <!-- Active Membership Banner -->
+    <section class="active-banner">
+      <div class="active-banner-left">
+        <div class="crown-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14" />
+          </svg>
+        </div>
+        <div>
+          <div class="active-meta-label">Active Membership</div>
+          <div class="active-plan-name">Current Active Plan: Free Basic Discovery</div>
+          <div class="active-plan-sub">Validity: Forever · No payment required</div>
+        </div>
+      </div>
+      <span class="status-pill">Active</span>
+    </section>
+
+    <!-- Available Subscription Plans -->
+    <section class="section-heading">
+      <h2>Available Subscription Plans</h2>
+      <p>Upgrade your membership to unlock more benefits.</p>
+    </section>
+
+    <section class="plans-grid">
+      <!-- Basic Discovery -->
+      <article class="plan-card">
+        <h3 class="plan-title">Basic Discovery</h3>
+        <div class="plan-price">₹0</div>
+        <div class="plan-duration">Forever · Free Plan</div>
+        <p class="plan-desc">Perfect for exploring rental properties.</p>
+        <ul class="feature-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Browse approved property listings
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Send up to 3 owner enquiries
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Save favourite properties
+          </li>
+        </ul>
+        <button class="btn btn-current" disabled>Current Plan</button>
+      </article>
+
+      <!-- Tenant Priority Plus -->
+      <article class="plan-card popular">
+        <span class="popular-badge">Most Popular</span>
+        <h3 class="plan-title">Tenant Priority Plus</h3>
+        <div class="plan-price">₹299</div>
+        <div class="plan-duration">30 Days · Per Subscription</div>
+        <p class="plan-desc">Get priority access and connect directly with property owners.</p>
+        <ul class="feature-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Unlimited direct owner enquiries
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Priority visit scheduling
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            2 Complete Rental Assistance requests
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Faster rental discovery experience
+          </li>
+        </ul>
+        <button class="btn btn-primary">Activate Plan →</button>
+      </article>
+
+      <!-- Complete Move-In Pro -->
+      <article class="plan-card">
+        <h3 class="plan-title">Complete Move-In Pro</h3>
+        <div class="plan-price">₹499</div>
+        <div class="plan-duration">60 Days · Per Subscription</div>
+        <p class="plan-desc">Complete rental support from discovery to moving into your new home.</p>
+        <ul class="feature-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Dedicated rental assistance coordinator
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Unlimited property visits
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Move-in checklist support
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Complete rental guidance
+          </li>
+        </ul>
+        <button class="btn btn-outline">Select Plan →</button>
+      </article>
+    </section>
+
+    <!-- Important Notice -->
+    <div class="info-notice">
+      <strong>Important:</strong> Paid subscription activation is subject to successful payment verification. Your current Free Basic Discovery membership remains active until an upgrade is confirmed.
+    </div>
+  </main>
+</body>
+</html>
