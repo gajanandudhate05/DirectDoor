@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Rentals — Direct Door</title>
+    <link rel="stylesheet" href="../CSS/style.css">
+</head>
+
+<body>
+
+    <!-- TOP STICKY WHITE NAVBAR (70px) -->
+    <header class="navbar" id="publicNavbar">
+        <div class="browse-container navbar-inner">
+            <a href="index.html" class="brand-logo">
+                <span class="brand-logo-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </span>
+                <span>Direct <em>Door</em></span>
+            </a>
+
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="browse.html" class="nav-link active" aria-current="page">Browse Rentals</a>
+                <a href="rental-assistance.html" class="nav-link">Rental Assistance</a>
+                <a href="subscriptions.html" class="nav-link">Subscription Plans</a>
+            </nav>
+
+            <div class="nav-user-group">
+                <a href="tenant-dashboard.html" class="btn btn-primary btn-sm">My Dashboard</a>
+                <a href="tenant-dashboard.html" class="user-avatar" title="User Profile"
+                    aria-label="User Profile">DH</a>
+            </div>
+
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu"
+                aria-expanded="false">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="browse-main">
+        <div class="browse-container">
+
+            <!-- HORIZONTAL FILTER BAR CARD -->
+            <section class="filter-bar-card" aria-label="Search Filters">
+                <form id="filterForm">
+                    <div class="filter-top-row">
+                        <div class="form-group">
+                            <label for="filterLocality" class="form-label">City / Locality</label>
+                            <input type="text" id="filterLocality" name="locality" class="form-control"
+                                placeholder="e.g., Kothrud, Baner, Pune...">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterType" class="form-label">Property Type</label>
+                            <select id="filterType" name="type" class="form-control">
+                                <option value="all">All</option>
+                                <option value="flat">Flat</option>
+                                <option value="house">Independent House</option>
+                                <option value="pg">PG</option>
+                                <option value="shared">Shared Room</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterRent" class="form-label">Max Monthly Rent (₹)</label>
+                            <select id="filterRent" name="max_rent" class="form-control">
+                                <option value="">Any Budget</option>
+                                <option value="8000">Up to ₹8,000</option>
+                                <option value="12000">Up to ₹12,000</option>
+                                <option value="16000">Up to ₹16,000</option>
+                                <option value="20000">Up to ₹20,000</option>
+                                <option value="30000">Up to ₹30,000</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                            </svg>
+                            Apply Filters
+                        </button>
+                    </div>
+
+                    <div class="filter-bottom-row">
+                        <div class="filter-chips-group" role="group" aria-label="Facilities">
+                            <span class="filter-chips-label">Facilities:</span>
+
+                            <label class="chip-option">
+                                <input type="checkbox" name="facilities" value="wifi">
+                                <span class="chip-pill">Wi-Fi</span>
+                            </label>
+
+                            <label class="chip-option">
+                                <input type="checkbox" name="facilities" value="furnished">
+                                <span class="chip-pill">Furnished</span>
+                            </label>
+
+                            <label class="chip-option">
+                                <input type="checkbox" name="facilities" value="parking">
+                                <span class="chip-pill">Parking</span>
+                            </label>
+
+                            <label class="chip-option">
+                                <input type="checkbox" name="facilities" value="ac">
+                                <span class="chip-pill">AC</span>
+                            </label>
+
+                            <label class="chip-option">
+                                <input type="checkbox" name="facilities" value="power-backup">
+                                <span class="chip-pill">Power Backup</span>
+                            </label>
+                        </div>
+
+                        <button type="reset" class="filter-reset-btn" id="resetFiltersBtn">Reset Filters</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- RESULTS HEADER -->
+            <div class="results-header">
+                <h1 class="results-count" id="resultsCount">Showing 24 Approved Rental Properties</h1>
+
+                <div class="results-sort">
+                    <label for="sortSelect">Sort by:</label>
+                    <select id="sortSelect" class="form-control">
+                        <option value="newest">Newest</option>
+                        <option value="rent-asc">Rent Low to High</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 3-COLUMN GRID OF 6 PROPERTY CARDS -->
+            <section class="property-grid" id="propertyGrid" aria-label="Property Results">
+                <!-- Card 1 -->
+                <article class="property-card" data-locality="kothrud pune" data-type="flat" data-rent="15000"
+                    data-facilities="wifi,furnished,parking" data-order="1">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
+                            alt="Bright 1 BHK Apartment in Kothrud, Pune">
+                        <span class="verified-badge-overlay">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Verified
+                        </span>
+                        <button type="button" class="fav-btn" aria-label="Save Favourite"
+                            onclick="this.classList.toggle('saved')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="property-body">
+                        <div class="property-price-row">
+                            <div class="property-rent">₹15,000 <span>/ month</span></div>
+                            <div class="property-deposit">Deposit: ₹30,000</div>
+                        </div>
+                        <h2 class="property-title">1 BHK Sunny Corner Apartment</h2>
+                        <p class="property-locality">📍 Kothrud, Pune</p>
+                        <div class="facility-tags">
+                            <span class="facility-tag">Wi-Fi</span>
+                            <span class="facility-tag">Furnished</span>
+                            <span class="facility-tag">Parking</span>
+                        </div>
+                        <div class="property-card-footer">
+                            <a href="property-details.html?id=1" class="btn btn-outline-primary btn-full">View
+                                Details</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="property-card" data-locality="baner pune" data-type="flat" data-rent="24000"
+                    data-facilities="furnished,parking,ac,power-backup" data-order="2">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"
+                            alt="Modern 2 BHK Flat in Baner, Pune">
+                        <span class="verified-badge-overlay">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Verified
+                        </span>
+                        <button type="button" class="fav-btn" aria-label="Save Favourite"
+                            onclick="this.classList.toggle('saved')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="property-body">
+                        <div class="property-price-row">
+                            <div class="property-rent">₹24,000 <span>/ month</span></div>
+                            <div class="property-deposit">Deposit: ₹50,000</div>
+                        </div>
+                        <h2 class="property-title">2 BHK Parkview Residency Flat</h2>
+                        <p class="property-locality">📍 Baner, Pune</p>
+                        <div class="facility-tags">
+                            <span class="facility-tag">Furnished</span>
+                            <span class="facility-tag">AC</span>
+                            <span class="facility-tag">Power Backup</span>
+                        </div>
+                        <div class="property-card-footer">
+                            <a href="property-details.html?id=2" class="btn btn-outline-primary btn-full">View
+                                Details</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="property-card" data-locality="viman nagar pune" data-type="pg" data-rent="9500"
+                    data-facilities="wifi,furnished,power-backup" data-order="3">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"
+                            alt="Executive PG Accommodation in Viman Nagar, Pune">
+                        <span class="verified-badge-overlay">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Verified
+                        </span>
+                        <button type="button" class="fav-btn" aria-label="Save Favourite"
+                            onclick="this.classList.toggle('saved')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="property-body">
+                        <div class="property-price-row">
+                            <div class="property-rent">₹9,500 <span>/ month</span></div>
+                            <div class="property-deposit">Deposit: ₹15,000</div>
+                        </div>
+                        <h2 class="property-title">Comfort Single &amp; Twin Co-Living PG</h2>
+                        <p class="property-locality">📍 Viman Nagar, Pune</p>
+                        <div class="facility-tags">
+                            <span class="facility-tag">Wi-Fi</span>
+                            <span class="facility-tag">Furnished</span>
+                            <span class="facility-tag">Power Backup</span>
+                        </div>
+                        <div class="property-card-footer">
+                            <a href="property-details.html?id=3" class="btn btn-outline-primary btn-full">View
+                                Details</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card 4 -->
+                <article class="property-card" data-locality="wakad pune" data-type="house" data-rent="18000"
+                    data-facilities="parking,power-backup" data-order="4">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
+                            alt="Independent Row House Portion in Wakad, Pune">
+                        <span class="verified-badge-overlay">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Verified
+                        </span>
+                        <button type="button" class="fav-btn" aria-label="Save Favourite"
+                            onclick="this.classList.toggle('saved')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="property-body">
+                        <div class="property-price-row">
+                            <div class="property-rent">₹18,000 <span>/ month</span></div>
+                            <div class="property-deposit">Deposit: ₹36,000</div>
+                        </div>
+                        <h2 class="property-title">2 BHK Ground Floor Independent House</h2>
+                        <p class="property-locality">📍 Wakad, Pune</p>
+                        <div class="facility-tags">
+                            <span class="facility-tag">Parking</span>
+                            <span class="facility-tag">Power Backup</span>
+                            <span class="facility-tag">Private Terrace</span>
+                        </div>
+                        <div class="property-card-footer">
+                            <a href="property-details.html?id=4" class="btn btn-outline-primary btn-full">View
+                                Details</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card 5 -->
+                <article class="property-card" data-locality="karve nagar pune" data-type="shared" data-rent="6500"
+                    data-facilities="wifi,parking" data-order="5">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80"
+                            alt="Student Shared Room in Karve Nagar, Pune">
+                        <span class="verified-badge-overlay">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Verified
+                        </span>
+                        <button type="button" class="fav-btn" aria-label="Save Favourite"
+                            onclick="this.classList.toggle('saved')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="property-body">
+                        <div class="property-price-row">
+                            <div class="property-rent">₹6,500 <span>/ month</span></div>
+                            <div class="property-deposit">Deposit: ₹12,000</div>
+                        </div>
+                        <h2 class="property-title">Student-Friendly Double Sharing Room</h2>
+                        <p class="property-locality">📍 Karve Nagar, Pune</p>
+                        <div class="facility-tags">
+                            <span class="facility-tag">Wi-Fi</span>
+                            <span class="facility-tag">Study Desk</span>
+                            <span class="facility-tag">Parking</span>
+                        </div>
+                        <div class="property-card-footer">
+                            <a href="property-details.html?id=5" class="btn btn-outline-primary btn-full">View
+                                Details</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card 6 -->
+                <article class="property-card" data-locality="hinjewadi pune" data-type="flat" data-rent="12500"
+                    data-facilities="wifi,furnished,ac" data-order="6">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80"
+                            alt="1 RK Studio Flat in Hinjewadi Phase 1, Pune">
+                        <span class="verified-badge-overlay">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Verified
+                        </span>
+                        <button type="button" class="fav-btn" aria-label="Save Favourite"
+                            onclick="this.classList.toggle('saved')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="property-body">
+                        <div class="property-price-row">
+                            <div class="property-rent">₹12,500 <span>/ month</span></div>
+                            <div class="property-deposit">Deposit: ₹25,000</div>
+                        </div>
+                        <h2 class="property-title">1 RK Studio Near IT Park Phase 1</h2>
+                        <p class="property-locality">📍 Hinjewadi, Pune</p>
+                        <div class="facility-tags">
+                            <span class="facility-tag">Wi-Fi</span>
+                            <span class="facility-tag">Furnished</span>
+                            <span class="facility-tag">AC</span>
+                        </div>
+                        <div class="property-card-footer">
+                            <a href="property-details.html?id=6" class="btn btn-outline-primary btn-full">View
+                                Details</a>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+
+    <!-- 3-COLUMN DARK SLATE FOOTER (#0F172A) -->
+    <footer class="footer">
+        <div class="browse-container">
+            <div class="footer-grid">
+                <div>
+                    <a href="index.html" class="footer-brand">
+                        <span class="brand-logo-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                        </span>
+                        <span>Direct Door</span>
+                    </a>
+                    <p class="footer-desc">
+                        A trustworthy, rental-only property discovery platform connecting students and working
+                        professionals directly with verified homeowners—zero brokerage.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="browse.html">Browse Approved Rentals</a></li>
+                        <li><a href="rental-assistance.html">Complete Rental Assistance</a></li>
+                        <li><a href="subscriptions.html">Subscription Plans</a></li>
+                        <li><a href="register.html?role=owner">List Your Property</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Support &amp; Contact</h4>
+                    <ul class="footer-links">
+                        <li>Email: support@directdoor.in</li>
+                        <li>Helpline: +91 20 4855 0190 (Mon–Sat, 9 AM – 7 PM)</li>
+                        <li>Office: Baner Road, Pune, Maharashtra 411045</li>
+                        <li><a href="rental-assistance.html#faq">Tenant &amp; Owner Guidelines</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-bottom-inner">
+                    <span>© 2026 Direct Door Technologies. Rental-Only Platform — Zero Brokerage.</span>
+                    <span>Privacy Policy • Terms of Service</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navbar toggle
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const navbar = document.getElementById('publicNavbar');
+        if (menuBtn && navbar) {
+            menuBtn.addEventListener('click', () => {
+                const isOpen = navbar.classList.toggle('menu-open');
+                menuBtn.setAttribute('aria-expanded', String(isOpen));
+            });
+        }
+
+        // Client-side filter & sort for sample cards
+        const filterForm = document.getElementById('filterForm');
+        const resetBtn = document.getElementById('resetFiltersBtn');
+        const sortSelect = document.getElementById('sortSelect');
+        const resultsCount = document.getElementById('resultsCount');
+        const propertyGrid = document.getElementById('propertyGrid');
+        const cards = Array.from(propertyGrid.querySelectorAll('.property-card'));
+
+        function applyFilters() {
+            const locality = document.getElementById('filterLocality').value.trim().toLowerCase();
+            const type = document.getElementById('filterType').value;
+            const maxRentVal = document.getElementById('filterRent').value;
+            const maxRent = maxRentVal ? Number(maxRentVal) : Infinity;
+            const selectedFacilities = Array.from(
+                filterForm.querySelectorAll('input[name="facilities"]:checked')
+            ).map((cb) => cb.value);
+
+            let visibleCount = 0;
+
+            cards.forEach((card) => {
+                const cardLocality = card.dataset.locality;
+                const cardType = card.dataset.type;
+                const cardRent = Number(card.dataset.rent);
+                const cardFacilities = card.dataset.facilities.split(',');
+
+                const matchLocality = !locality || cardLocality.includes(locality);
+                const matchType = type === 'all' || cardType === type;
+                const matchRent = cardRent <= maxRent;
+                const matchFacilities = selectedFacilities.every((f) => cardFacilities.includes(f));
+
+                const isVisible = matchLocality && matchType && matchRent && matchFacilities;
+                card.style.display = isVisible ? 'flex' : 'none';
+                if (isVisible) visibleCount++;
+            });
+
+            const isDefault = !locality && type === 'all' && !maxRentVal && selectedFacilities.length === 0;
+            resultsCount.textContent = isDefault
+                ? 'Showing 24 Approved Rental Properties'
+                : `Showing ${visibleCount} Matching Rental ${visibleCount === 1 ? 'Property' : 'Properties'}`;
+        }
+
+        function sortCards() {
+            const sortBy = sortSelect.value;
+            const sorted = [...cards].sort((a, b) => {
+                if (sortBy === 'rent-asc') {
+                    return Number(a.dataset.rent) - Number(b.dataset.rent);
+                }
+                return Number(a.dataset.order) - Number(b.dataset.order);
+            });
+            sorted.forEach((card) => propertyGrid.appendChild(card));
+        }
+
+        filterForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            applyFilters();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            setTimeout(applyFilters, 0);
+        });
+
+        sortSelect.addEventListener('change', sortCards);
+    </script>
+</body>
+
+</html>
