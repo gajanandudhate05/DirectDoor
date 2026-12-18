@@ -1637,3 +1637,247 @@ textarea.form-control {
   color: var(--text-muted);
   margin-top: 22px;
 }
+
+/* ==========================================================================
+   PAGE-SPECIFIC: BROWSE RENTALS & SEARCH RESULTS (browse.html)
+   ========================================================================== */
+.browse-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* Logged-in Avatar in Navbar */
+.nav-user-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--primary-light);
+  border: 1.5px solid var(--border);
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color var(--transition);
+}
+
+.user-avatar:hover {
+  border-color: var(--primary);
+}
+
+/* Browse Page Main Wrapper */
+.browse-main {
+  flex: 1;
+  padding: 28px 0 64px;
+}
+
+/* Horizontal Filter Bar Card */
+.filter-bar-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+
+.filter-top-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  gap: 16px;
+  align-items: end;
+}
+
+.filter-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.filter-chips-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-chips-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+/* Multi-select Facility Chips */
+.chip-option {
+  cursor: pointer;
+  user-select: none;
+}
+
+.chip-option input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.chip-option input[type="checkbox"]:checked+.chip-pill {
+  background-color: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chip-option input[type="checkbox"]:focus-visible+.chip-pill {
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2);
+}
+
+.filter-reset-btn {
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.filter-reset-btn:hover {
+  color: var(--primary);
+  background-color: var(--bg-main);
+}
+
+/* Results Header */
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.results-count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.results-sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.results-sort label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.results-sort .form-control {
+  width: auto;
+  min-width: 210px;
+  height: 40px;
+}
+
+/* Verified Teal Badge Overlay on Property Card Photos */
+.verified-badge-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.35);
+}
+
+/* Browse Page Responsive Adjustments */
+@media (max-width: 1024px) {
+  .browse-container {
+    padding: 0 20px;
+  }
+
+  .filter-top-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .filter-top-row {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-user-group {
+    display: none;
+  }
+
+  .navbar.menu-open .nav-user-group {
+    display: flex;
+    position: absolute;
+    top: calc(var(--navbar-height) + 132px);
+    left: 0;
+    right: 0;
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px 18px;
+    justify-content: space-between;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results-sort {
+    width: 100%;
+  }
+
+  .results-sort .form-control {
+    flex: 1;
+  }
+}
