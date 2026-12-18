@@ -1,0 +1,402 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary: #1E3A8A;
+    --primary-hover: #1D4ED8;
+    --accent: #0D9488;
+
+    --bg-main: #F8FAFC;
+    --bg-card: #FFFFFF;
+
+    --text-dark: #0F172A;
+    --text-muted: #64748B;
+
+    --border: #E2E8F0;
+
+    --radius-card: 12px;
+    --radius-control: 8px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-dark);
+}
+
+
+/* Navbar */
+
+.navbar {
+    height: 70px;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.logo-icon {
+    width: 35px;
+    height: 35px;
+
+    display: grid;
+    place-items: center;
+
+    color: white;
+    background: var(--primary);
+    border-radius: 9px;
+    font-size: 25px;
+}
+
+.back-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
+
+/* Main Container */
+
+.main-container {
+    min-height: calc(100vh - 70px);
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    padding: 48px 20px 60px;
+}
+
+
+/* Registration Card */
+
+.register-card {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 32px;
+
+    background: var(--bg-card);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+
+/* Heading */
+
+.heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 23px;
+    margin-bottom: 9px;
+    letter-spacing: -0.5px;
+}
+
+.heading p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* Role Selector */
+
+.role-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+
+    margin-bottom: 23px;
+}
+
+.role-option {
+    padding: 12px 8px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: white;
+    color: var(--text-muted);
+
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.role-option strong,
+.role-option span {
+    display: block;
+}
+
+.role-option strong {
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.role-option span {
+    font-size: 11px;
+}
+
+.role-option.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+
+/* Form */
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    height: 42px;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30,58,138,0.10);
+}
+
+.form-group input::placeholder {
+    color: #94A3B8;
+}
+
+
+/* Password */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 55px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    border: none;
+    background: transparent;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+
+/* Primary Button */
+
+.primary-btn {
+    width: 100%;
+    height: 44px;
+
+    margin-top: 5px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: var(--primary);
+    color: white;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.primary-btn:hover {
+    background: var(--primary-hover);
+}
+
+
+/* Divider */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    margin: 21px 0;
+
+    color: #94A3B8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+
+/* Google Button */
+
+.google-btn {
+    width: 100%;
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: white;
+    color: var(--text-dark);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.google-btn:hover {
+    background: var(--bg-main);
+}
+
+.google-icon {
+    font-size: 20px;
+    font-weight: 700;
+
+    background: conic-gradient(
+        from -45deg,
+        #4285F4 0deg 90deg,
+        #34A853 90deg 180deg,
+        #FBBC05 180deg 270deg,
+        #EA4335 270deg 360deg
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+
+/* Login */
+
+.login-text {
+    margin-top: 22px;
+
+    text-align: center;
+    color: var(--text-muted);
+
+    font-size: 12px;
+}
+
+.login-text a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-text a:hover {
+    text-decoration: underline;
+}
+
+
+/* Message */
+
+.form-message {
+    display: none;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.form-message.visible {
+    display: block;
+}
+
+
+/* Responsive */
+
+@media (max-width: 540px) {
+
+    .navbar {
+        padding: 0 20px;
+    }
+
+    .main-container {
+        padding: 28px 14px;
+    }
+
+    .register-card {
+        padding: 25px 20px;
+    }
+
+    .heading h1 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .role-selector {
+        grid-template-columns: 1fr;
+    }
+
+}
