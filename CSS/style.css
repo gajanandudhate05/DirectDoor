@@ -1295,6 +1295,18 @@ textarea.form-control {
   gap: 24px;
 }
 
+.dashboard-content section[id] {
+  scroll-margin-top: calc(var(--navbar-height) + 24px);
+}
+
+.dashboard-content .filter-bar-card {
+  margin-bottom: 0;
+}
+
+.dashboard-content section[id]:target .dashboard-section-title {
+  color: var(--primary);
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
