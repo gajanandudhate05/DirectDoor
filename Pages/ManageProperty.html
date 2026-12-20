@@ -75,9 +75,15 @@
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--text-dark);
-      font-weight: 700;
-      font-size: 1.2rem;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-logo em {
+      font-style: normal;
+      color: var(--accent);
     }
 
     .brand-icon {
@@ -607,15 +613,9 @@
       <div class="sidebar-brand">
         <a href="index.html" class="brand-logo">
           <span class="brand-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 4h3a2 2 0 0 1 2 2v14" />
-              <path d="M2 20h3" />
-              <path d="M13 20h9" />
-              <path d="M10 12v.01" />
-              <path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z" />
-            </svg>
+            <img src="../Logo/Direct-Door-logo.png" alt="Direct Door" style="width:32px;height:32px;object-fit:contain;display:block;">
           </span>
-          <span>Direct Door</span>
+          <span>Direct <em>Door</em></span>
         </a>
         <span class="role-badge">Room Owner</span>
       </div>

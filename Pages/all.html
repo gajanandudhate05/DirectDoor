@@ -24,10 +24,15 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
       color: var(--primary);
       text-decoration: none;
+    }
+    .brand em {
+      font-style: normal;
+      color: var(--accent);
     }
     .hub-container {
       max-width: 1100px;
@@ -96,7 +101,7 @@
 </head>
 <body>
   <header class="navbar">
-    <a href="index.html" class="brand">Direct Door</a>
+    <a href="index.html" class="brand"><img src="../Logo/Direct-Door-logo.png" alt="Direct Door" style="width:32px;height:32px;object-fit:contain;"><span>Direct <em>Door</em></span></a>
     <a href="adminDeshboard.html" class="btn-primary">Open Admin Portal</a>
   </header>
 
