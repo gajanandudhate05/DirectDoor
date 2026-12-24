@@ -1,103 +1,52 @@
+const selectedRoleInput = document.getElementById("selectedRole");
+const registerForm = document.getElementById("registerForm");
+const passwordInput = document.getElementById("registerPassword");
+const confirmInput = document.getElementById("confirmPassword");
+const msgEl = document.getElementById("authMessage");
+const submitBtn = registerForm.querySelector('button[type="submit"]');
 
-const roleButtons = document.querySelectorAll(".role-option");
+initRoleTabs(selectedRoleInput);
+initPasswordToggles();
 
-const roleInput = document.getElementById("account-role");
+confirmInput.addEventListener("input", () => confirmInput.setCustomValidity(""));
 
-const form = document.getElementById("registration-form");
+registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearAuthMessage(msgEl);
 
-const message = document.getElementById("form-message");
-
-
-// Room Finder / Room Owner Selection
-
-roleButtons.forEach((button) => {
-
-    button.addEventListener("click", () => {
-
-        roleButtons.forEach((item) => {
-            item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        roleInput.value = button.dataset.role;
-
-    });
-
-});
-
-
-// Show / Hide Password
-
-document.querySelectorAll("[data-toggle]").forEach((button) => {
-
-    button.addEventListener("click", () => {
-
-        const input = document.getElementById(button.dataset.toggle);
-
-        if (input.type === "password") {
-
-            input.type = "text";
-            button.textContent = "Hide";
-
-        } else {
-
-            input.type = "password";
-            button.textContent = "Show";
-
-        }
-
-    });
-
-});
-
-
-// Registration Form Validation
-
-form.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const password = document.getElementById("password").value;
-
-    const confirmPassword =
-        document.getElementById("confirm-password").value;
-
-
-    // Check Password
-
-    if (password !== confirmPassword) {
-
-        message.textContent = "Passwords do not match!";
-
-        message.style.color = "#991B1B";
-
-        message.classList.add("visible");
-
+    if (passwordInput.value !== confirmInput.value) {
+        confirmInput.setCustomValidity("Passwords do not match.");
+        confirmInput.reportValidity();
         return;
-
     }
 
+    const phone = document.getElementById("registerPhone").value.replace(/\s+/g, "");
+    const payload = {
+        full_name: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("registerEmail").value.trim(),
+        phone,
+        password: passwordInput.value,
+        role: selectedRoleInput.value,
+    };
 
-    // Successful frontend validation
-
-    message.textContent =
-        "Registration form validated successfully!";
-
-    message.style.color = "#065F46";
-
-    message.classList.add("visible");
-
-
-    console.log("Account Role:", roleInput.value);
-
+    submitBtn.disabled = true;
+    const origText = submitBtn.textContent;
+    submitBtn.textContent = "Creating account...";
+    try {
+        const data = await apiPost("/auth/register", payload);
+        window.location.href = data.user.redirect;
+    } catch (err) {
+        showAuthMessage(msgEl, err.message, true);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+    }
 });
 
-
-// Google Login Button
-
-document.querySelector(".google-btn").addEventListener("click", () => {
-
-    alert("Google OAuth integration is required.");
-
+initGoogleAuth({
+    wrapEl: document.getElementById("googleBtnWrap"),
+    fallbackBtn: document.getElementById("googleRegisterBtn"),
+    mode: "register",
+    getRole: () => selectedRoleInput.value,
+    msgEl,
 });

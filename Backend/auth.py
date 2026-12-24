@@ -9,6 +9,7 @@ from slowapi.util import get_remote_address
 from db import get_db
 from deps import get_current_user
 from security import (
+    GOOGLE_CLIENT_ID,
     REFRESH_COOKIE,
     clear_auth_cookies,
     create_access_token,
@@ -245,6 +246,11 @@ def logout(request: Request, response: Response):
                 )
     clear_auth_cookies(response)
     return {"message": "Logged out."}
+
+
+@router.get("/config")
+def auth_config():
+    return {"google_client_id": GOOGLE_CLIENT_ID}
 
 
 @router.get("/me")
