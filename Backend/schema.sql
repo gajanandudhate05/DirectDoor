@@ -77,3 +77,36 @@ CREATE TABLE IF NOT EXISTS webhook_events (
 INSERT IGNORE INTO plans (code, name, price_paise, duration_days) VALUES
   ('free', 'Basic (Free)', 0, 3650),
   ('paid', 'Direct Door Plus', 29900, 45);
+
+CREATE TABLE IF NOT EXISTS properties (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  owner_id BIGINT UNSIGNED NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  description TEXT NULL,
+  property_type ENUM('flat', 'house', 'pg', 'shared') NOT NULL,
+  furnishing ENUM('furnished', 'semi', 'unfurnished') NOT NULL DEFAULT 'unfurnished',
+  locality VARCHAR(100) NOT NULL,
+  city VARCHAR(80) NOT NULL DEFAULT 'Pune',
+  address VARCHAR(255) NOT NULL,
+  rent_monthly INT UNSIGNED NOT NULL,
+  deposit INT UNSIGNED NOT NULL DEFAULT 0,
+  facilities VARCHAR(255) NOT NULL DEFAULT '',
+  image_url VARCHAR(500) NULL,
+  status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+  rejection_reason VARCHAR(255) NULL,
+  is_available TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  updated_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()) ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_prop_search (status, is_available, city, locality, property_type, rent_monthly),
+  INDEX idx_prop_owner (owner_id),
+  CONSTRAINT fk_prop_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS saved_properties (
+  user_id BIGINT UNSIGNED NOT NULL,
+  property_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  PRIMARY KEY (user_id, property_id),
+  CONSTRAINT fk_saved_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_saved_prop FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -33,9 +33,14 @@ def require_role(*allowed_roles: str):
     return _check
 
 
-def require_paid_tenant(user: dict = Depends(get_current_user)) -> dict:
-    if user["role"] != "tenant":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Tenant access required.")
+def get_optional_user(request: Request) -> dict | None:
+    try:
+        return get_current_user(request)
+    except HTTPException:
+        return None
+
+
+def get_active_paid_subscription(user_id: int) -> dict | None:
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -48,12 +53,18 @@ def require_paid_tenant(user: dict = Depends(get_current_user)) -> dict:
                   AND s.status = 'active'
                   AND s.starts_at <= UTC_TIMESTAMP()
                   AND s.expires_at > UTC_TIMESTAMP()
+                ORDER BY s.expires_at DESC
                 LIMIT 1
                 """,
-                (user["id"],),
+                (user_id,),
             )
-            sub = cur.fetchone()
-    if not sub:
+            return cur.fetchone()
+
+
+def require_paid_tenant(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] != "tenant":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Tenant access required.")
+    if not get_active_paid_subscription(user["id"]):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Active paid tenant subscription required.",

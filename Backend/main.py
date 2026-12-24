@@ -7,12 +7,16 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from auth import limiter, router as auth_router
+from properties import router as properties_router
+from subscriptions import router as subscriptions_router
 
 app = FastAPI(title="Direct Door API")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.include_router(auth_router)
+app.include_router(properties_router)
+app.include_router(subscriptions_router)
 
 
 @app.get("/api/health")
