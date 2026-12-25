@@ -1664,6 +1664,33 @@ textarea.form-control {
   border-color: #CBD5E1;
 }
 
+.google-btn-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.auth-message {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.auth-message.is-error {
+  background-color: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
+}
+
+.auth-message.is-success {
+  background-color: #D1FAE5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
+}
+
 .login-footer-text {
   text-align: center;
   font-size: 0.875rem;

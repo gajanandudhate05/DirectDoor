@@ -21,6 +21,8 @@ DirectDoor/
 ├── Backend/                  # Backend code (in progress)
 └── Frontend/
     ├── CSS/                  # Stylesheets
+    ├── JS/                   # JavaScript files
+    │   └── register.js       # Registration script
     ├── Logo/                 # Brand logos (Direct-Door.png, Direct-Door-logo.png)
     ├── Pages/                # All HTML pages
     │   ├── index.html                        # Home page
@@ -43,7 +45,6 @@ DirectDoor/
     │   ├── RentalAssistance.html             # Admin assistance queue
     │   ├── complainReivew.html               # Complaints review
     │   └── ActivationSubscriptionPlane.html  # Admin plans & activations
-    └── register.js           # Registration script
 ```
 
 ## How to Run Locally
