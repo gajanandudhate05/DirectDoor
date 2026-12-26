@@ -700,23 +700,21 @@
       <!-- Inline Resolution Card -->
       <section class="card" id="resolutionCard" aria-label="Resolve Complaint">
         <div class="card-header">
-          <h2 class="card-title" id="resolveTitle">Resolve Complaint #CMP-22</h2>
-          <span class="status-badge badge-open" id="resolveStatusBadge">Open</span>
+          <h2 class="card-title" id="resolveTitle">Select a Complaint</h2>
+          <span class="status-badge badge-open" id="resolveStatusBadge">—</span>
         </div>
 
         <div class="complaint-desc-box">
           <div class="desc-meta">
-            <span>Property: <strong id="resolveProp">2 BHK Spacious Flat in Kothrud</strong></span>
-            <span>Reported by: <strong id="resolveReporter">Rohan Kulkarni</strong></span>
-            <span>Reason: <strong id="resolveReason">Incorrect rent listed</strong></span>
-            <span>Submitted: <strong id="resolveDate">Dec 17, 2026</strong></span>
+            <span>Property: <strong id="resolveProp">—</strong></span>
+            <span>Reported by: <strong id="resolveReporter">—</strong></span>
+            <span>Reason: <strong id="resolveReason">—</strong></span>
+            <span>Submitted: <strong id="resolveDate">—</strong></span>
           </div>
-          <p class="desc-text" id="resolveDesc">
-            The listing on Direct Door shows a monthly rent of ₹18,000, but when I contacted the owner during the visit, he asked for ₹22,000 plus ₹1,500 monthly maintenance. Please verify the actual rent so other tenants aren't misled.
-          </p>
+          <p class="desc-text" id="resolveDesc">Click "Inspect &amp; Resolve" on any complaint above.</p>
         </div>
 
-        <form onsubmit="markResolved(event)">
+        <form id="complaintResolveForm">
           <div class="form-group">
             <label for="adminNotes">Admin Internal Notes</label>
             <textarea
@@ -742,64 +740,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    let activeRow = document.querySelector('#complaintsTableBody tr.selected');
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2800);
-    }
-
-    function inspectComplaint(btn) {
-      const row = btn.closest('tr');
-      document.querySelectorAll('#complaintsTableBody tr').forEach(r => r.classList.remove('selected'));
-      row.classList.add('selected');
-      activeRow = row;
-
-      const isOpen = row.dataset.status === 'Open';
-      document.getElementById('resolveTitle').textContent = `Resolve Complaint #${row.dataset.id}`;
-      document.getElementById('resolveProp').textContent = row.dataset.prop;
-      document.getElementById('resolveReporter').textContent = row.dataset.reporter;
-      document.getElementById('resolveReason').textContent = row.dataset.reason;
-      document.getElementById('resolveDate').textContent = row.dataset.date;
-      document.getElementById('resolveDesc').textContent = row.dataset.desc;
-      document.getElementById('adminNotes').value = row.dataset.notes || '';
-      document.getElementById('suspendProperty').checked = false;
-
-      const badge = document.getElementById('resolveStatusBadge');
-      badge.textContent = row.dataset.status;
-      badge.className = `status-badge ${isOpen ? 'badge-open' : 'badge-resolved'}`;
-
-      document.getElementById('resolutionCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function markResolved(event) {
-      event.preventDefault();
-      if (!activeRow) return;
-
-      const notes = document.getElementById('adminNotes').value.trim();
-      const suspended = document.getElementById('suspendProperty').checked;
-
-      activeRow.dataset.status = 'Resolved';
-      activeRow.dataset.notes = notes;
-
-      const tableBadge = activeRow.querySelector('.status-badge');
-      tableBadge.textContent = 'Resolved';
-      tableBadge.className = 'status-badge badge-resolved';
-
-      const cardBadge = document.getElementById('resolveStatusBadge');
-      cardBadge.textContent = 'Resolved';
-      cardBadge.className = 'status-badge badge-resolved';
-
-      showToast(
-        suspended
-          ? `Complaint #${activeRow.dataset.id} resolved and property suspended.`
-          : `Complaint #${activeRow.dataset.id} marked as resolved.`
-      );
-    }
-  </script>
   <script src="../JS/session.js" data-roles="admin"></script>
+  <script src="../JS/admin-complaints.js"></script>
 </body>
 </html>

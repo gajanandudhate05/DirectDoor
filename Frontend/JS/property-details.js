@@ -150,6 +150,71 @@
                     }
                 };
             }
+
+            // Wire real Request Visit (POST /api/visits) & Send Enquiry (POST /api/enquiries)
+            const fetcher = window.apiFetch || fetch;
+            const SLOT_HOURS = {
+                "10:00 AM - 12:00 PM": "10:00:00",
+                "12:00 PM - 02:00 PM": "12:00:00",
+                "03:00 PM - 05:00 PM": "15:00:00",
+                "05:00 PM - 07:00 PM": "17:00:00",
+            };
+
+            const visitForm = document.getElementById("panelVisit");
+            const visitFeedback = document.getElementById("visitFeedback");
+            visitForm?.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!visitFeedback) return;
+                const dateVal = document.getElementById("visitDate")?.value;
+                const slotVal = document.getElementById("visitSlot")?.value;
+                const noteVal = document.getElementById("visitNote")?.value.trim() || null;
+                const timePart = SLOT_HOURS[slotVal] || "10:00:00";
+                const localDate = new Date(`${dateVal}T${timePart}`);
+                const res = await fetcher("/api/visits", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        property_id: p.id,
+                        preferred_slot: localDate.toISOString(),
+                        note: noteVal,
+                    }),
+                });
+                const data = await res.json().catch(() => null);
+                visitFeedback.hidden = false;
+                if (res.ok) {
+                    visitFeedback.style.color = "#065F46";
+                    visitFeedback.textContent = "Visit request submitted! The owner will confirm your slot shortly.";
+                    visitForm.reset();
+                } else {
+                    visitFeedback.style.color = "#991B1B";
+                    visitFeedback.textContent = (Array.isArray(data?.detail) ? data.detail[0]?.msg : data?.detail) || "Could not schedule visit.";
+                }
+            });
+
+            const enquiryForm = document.getElementById("panelEnquiry");
+            const enquiryFeedback = document.getElementById("enquiryFeedback");
+            enquiryForm?.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!enquiryFeedback) return;
+                const msg = document.getElementById("enquiryMessage")?.value.trim() || "";
+                const res = await fetcher("/api/enquiries", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ property_id: p.id, message: msg }),
+                });
+                const data = await res.json().catch(() => null);
+                enquiryFeedback.hidden = false;
+                if (res.ok) {
+                    enquiryFeedback.style.color = "#065F46";
+                    enquiryFeedback.textContent = "Message sent directly to the verified owner!";
+                    enquiryForm.reset();
+                } else {
+                    enquiryFeedback.style.color = "#991B1B";
+                    enquiryFeedback.textContent = (Array.isArray(data?.detail) ? data.detail[0]?.msg : data?.detail) || "Could not send enquiry.";
+                }
+            });
         }
     } catch {
         // Keep page intact if API is unavailable

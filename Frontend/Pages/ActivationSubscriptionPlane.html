@@ -650,10 +650,8 @@
     <header class="top-header">
       <div class="header-title-group">
         <h1>Subscription Plans & User Activations</h1>
-        <p>Manage membership tiers, pricing, active visibility, and user plan activations</p>
+        <p>Manage tenant plan pricing, duration, active visibility, and recent activations</p>
       </div>
-
-      <button type="button" class="btn-primary" onclick="openPlanModal()">+ Create New Plan</button>
     </header>
 
     <main class="content-area">
@@ -743,11 +741,11 @@
                 <th>Selected Plan</th>
                 <th>Start Date</th>
                 <th>Expiry Date</th>
-                <th>Activation Mode</th>
+                <th>Amount</th>
                 <th>Status</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="subsTableBody">
               <tr>
                 <td>
                   <div class="user-name">Gajanan Dudhate</div>
@@ -818,29 +816,25 @@
   <!-- Create / Edit Plan Modal -->
   <div class="modal-backdrop" id="planModal">
     <div class="modal-box">
-      <h3 id="modalTitle">Create New Plan</h3>
-      <p>Configure plan pricing, duration, and key membership benefits.</p>
-      <form onsubmit="savePlan(event)">
+      <h3 id="modalTitle">Edit Plan</h3>
+      <p>Update tenant plan name, price, and duration.</p>
+      <form id="planEditForm">
         <div class="form-group">
           <label for="planNameInput">Plan Name</label>
-          <input type="text" id="planNameInput" class="modal-input" placeholder="e.g. Owner Boost Plan" required />
+          <input type="text" id="planNameInput" class="modal-input" required />
         </div>
         <div class="form-row-2">
           <div class="form-group">
             <label for="planPriceInput">Price (₹)</label>
-            <input type="number" id="planPriceInput" class="modal-input" min="0" placeholder="499" required />
+            <input type="number" id="planPriceInput" class="modal-input" min="0" required />
           </div>
           <div class="form-group">
             <label for="planDurationInput">Duration (Days)</label>
-            <input type="number" id="planDurationInput" class="modal-input" min="1" placeholder="30" required />
+            <input type="number" id="planDurationInput" class="modal-input" min="1" required />
           </div>
         </div>
-        <div class="form-group">
-          <label for="planBenefitsInput">Key Benefits Summary</label>
-          <input type="text" id="planBenefitsInput" class="modal-input" placeholder="Short summary of included features" required />
-        </div>
         <div class="modal-actions">
-          <button type="button" class="btn-outline" onclick="closePlanModal()">Cancel</button>
+          <button type="button" class="btn-outline" id="cancelPlanModalBtn">Cancel</button>
           <button type="submit" class="btn-primary">Save Plan</button>
         </div>
       </form>
@@ -849,48 +843,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2800);
-    }
-
-    function togglePlan(checkbox, planName) {
-      const status = checkbox.checked ? 'activated' : 'deactivated';
-      showToast(`${planName} ${status}.`);
-    }
-
-    function openPlanModal() {
-      document.getElementById('modalTitle').textContent = 'Create New Plan';
-      document.getElementById('planNameInput').value = '';
-      document.getElementById('planPriceInput').value = '';
-      document.getElementById('planDurationInput').value = '';
-      document.getElementById('planBenefitsInput').value = '';
-      document.getElementById('planModal').classList.add('open');
-    }
-
-    function editPlan(name, price, duration, benefits) {
-      document.getElementById('modalTitle').textContent = `Edit Plan — ${name}`;
-      document.getElementById('planNameInput').value = name;
-      document.getElementById('planPriceInput').value = price;
-      document.getElementById('planDurationInput').value = duration;
-      document.getElementById('planBenefitsInput').value = benefits;
-      document.getElementById('planModal').classList.add('open');
-    }
-
-    function closePlanModal() {
-      document.getElementById('planModal').classList.remove('open');
-    }
-
-    function savePlan(event) {
-      event.preventDefault();
-      const name = document.getElementById('planNameInput').value.trim();
-      closePlanModal();
-      showToast(`Subscription plan "${name}" saved.`);
-    }
-  </script>
   <script src="../JS/session.js" data-roles="admin"></script>
+  <script src="../JS/admin-plans.js"></script>
 </body>
 </html>

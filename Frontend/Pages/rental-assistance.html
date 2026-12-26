@@ -142,10 +142,12 @@
                                         class="required">*</span></label>
                                 <select id="assistCategory" name="category" class="form-control" required>
                                     <option value="">Select a category</option>
-                                    <option value="Property Shortlisting">Property Shortlisting</option>
-                                    <option value="Visit Coordination">Visit Coordination</option>
-                                    <option value="Move-in &amp; Agreement Guidance">Move-in &amp; Agreement Guidance
-                                    </option>
+                                    <option value="shortlisting">Property Shortlisting</option>
+                                    <option value="rent_agreement">Rent Agreement Guidance</option>
+                                    <option value="police_verification">Police Verification</option>
+                                    <option value="packers_movers">Packers &amp; Movers</option>
+                                    <option value="deposit_advisory">Deposit Advisory</option>
+                                    <option value="other">Other / Visit Coordination</option>
                                 </select>
                             </div>
 
@@ -289,60 +291,9 @@
         });
 
         overlay.addEventListener('click', closeSidebar);
-
-        // Handle new assistance request submission
-        let nextRequestNumber = 2042;
-        const form = document.getElementById('assistanceForm');
-        const tableBody = document.getElementById('assistanceTableBody');
-        const feedback = document.getElementById('assistanceFeedback');
-
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const category = document.getElementById('assistCategory').value;
-            const propertyId = document.getElementById('assistPropertyId').value.trim();
-            const description = document.getElementById('assistDescription').value.trim();
-            const reqId = `REQ-${nextRequestNumber++}`;
-
-            const row = document.createElement('tr');
-            const subText = propertyId ? `Property: ${propertyId}` : 'Submitted just now';
-
-            row.innerHTML = `
-                <td><span class="table-req-id">${reqId}</span></td>
-                <td>
-                    <span class="table-primary-text"></span>
-                    <span class="table-sub-text"></span>
-                </td>
-                <td class="table-summary-cell"></td>
-                <td><span class="badge badge-pending">Submitted</span></td>
-                <td class="table-notes-cell">Queued for review by the coordination desk.</td>
-                <td>
-                    <button type="button" class="cancel-request-btn" onclick="cancelRequest(this)">Cancel Request</button>
-                </td>
-            `;
-
-            row.querySelector('.table-primary-text').textContent = category;
-            row.querySelector('.table-sub-text').textContent = subText;
-            row.querySelector('.table-summary-cell').textContent = description;
-
-            tableBody.prepend(row);
-            form.reset();
-            feedback.hidden = false;
-        });
-
-        // Handle cancelling open items
-        function cancelRequest(button) {
-            const row = button.closest('tr');
-            const badgeCell = row.children[3];
-            const notesCell = row.children[4];
-            const actionCell = row.children[5];
-
-            badgeCell.innerHTML = '<span class="badge badge-rejected">Cancelled</span>';
-            notesCell.textContent = 'Request cancelled by tenant.';
-            actionCell.innerHTML = '<span class="action-closed-text">—</span>';
-        }
     </script>
     <script src="../JS/session.js" data-roles="tenant"></script>
+    <script src="../JS/rental-assistance.js"></script>
 </body>
 
 </html>
