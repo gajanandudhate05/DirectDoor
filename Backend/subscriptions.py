@@ -7,12 +7,41 @@ from datetime import datetime, timedelta, timezone
 
 import pymysql
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
 
 from db import get_db
 from deps import get_active_paid_subscription, get_current_user, require_role
 from security import verify_csrf_origin
 
 router = APIRouter(prefix="/api", tags=["subscriptions"])
+
+
+class DevActivateIn(BaseModel):
+    order_id: str = Field(min_length=4, max_length=120)
+
+
+def _activate_payment_row(cur, pay: dict) -> datetime:
+    cur.execute("UPDATE payments SET status = 'paid' WHERE id = %s", (pay["id"],))
+    cur.execute(
+        """
+        SELECT id, expires_at FROM subscriptions
+        WHERE user_id = %s AND status = 'active' AND expires_at > UTC_TIMESTAMP()
+        ORDER BY expires_at DESC LIMIT 1 FOR UPDATE
+        """,
+        (pay["user_id"],),
+    )
+    existing = cur.fetchone()
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    starts_at = existing["expires_at"] if existing else now_utc
+    expires_at = starts_at + timedelta(days=pay["duration_days"])
+    cur.execute(
+        """
+        INSERT INTO subscriptions (user_id, plan_id, status, starts_at, expires_at)
+        VALUES (%s, %s, 'active', %s, %s)
+        """,
+        (pay["user_id"], pay["plan_id"], starts_at, expires_at),
+    )
+    return expires_at
 
 
 @router.get("/plans")
@@ -120,25 +149,38 @@ async def payment_webhook(request: Request):
                 return {"status": "already_paid"}
             if amount_paise != pay["amount_paise"]:
                 raise HTTPException(status_code=400, detail="Amount mismatch.")
-
-            cur.execute("UPDATE payments SET status = 'paid' WHERE id = %s", (pay["id"],))
-            cur.execute(
-                """
-                SELECT id, expires_at FROM subscriptions
-                WHERE user_id = %s AND status = 'active' AND expires_at > UTC_TIMESTAMP()
-                ORDER BY expires_at DESC LIMIT 1 FOR UPDATE
-                """,
-                (pay["user_id"],),
-            )
-            existing = cur.fetchone()
-            now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
-            starts_at = existing["expires_at"] if existing else now_utc
-            expires_at = starts_at + timedelta(days=pay["duration_days"])
-            cur.execute(
-                """
-                INSERT INTO subscriptions (user_id, plan_id, status, starts_at, expires_at)
-                VALUES (%s, %s, 'active', %s, %s)
-                """,
-                (pay["user_id"], pay["plan_id"], starts_at, expires_at),
-            )
+            _activate_payment_row(cur, pay)
     return {"status": "activated"}
+
+
+@router.post("/subscriptions/dev-activate")
+def dev_activate_payment(
+    request: Request, body: DevActivateIn, user: dict = Depends(require_role("tenant"))
+):
+    """Local demo/viva helper only. Disabled unless ALLOW_DEV_PAYMENTS=true in .env."""
+    verify_csrf_origin(request)
+    if os.getenv("ALLOW_DEV_PAYMENTS", "false").lower() != "true":
+        raise HTTPException(
+            status_code=403,
+            detail="Dev payment activation is disabled. Set ALLOW_DEV_PAYMENTS=true in Backend/.env for local testing.",
+        )
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT p.id, p.user_id, p.plan_id, p.amount_paise, p.status, pl.duration_days
+                FROM payments p JOIN plans pl ON pl.id = p.plan_id
+                WHERE p.provider = 'gateway'
+                  AND p.provider_payment_id = %s
+                  AND p.user_id = %s
+                FOR UPDATE
+                """,
+                (body.order_id, user["id"]),
+            )
+            pay = cur.fetchone()
+            if not pay:
+                raise HTTPException(status_code=404, detail="Order not found.")
+            if pay["status"] == "paid":
+                return {"status": "already_paid"}
+            expires_at = _activate_payment_row(cur, pay)
+    return {"status": "activated", "expires_at": expires_at}

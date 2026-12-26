@@ -20,12 +20,6 @@
                 <span>Direct <em>Door</em></span>
             </a>
 
-            <nav class="nav-links" aria-label="Main Navigation">
-                <a href="browse.html" class="nav-link active">Browse Rentals</a>
-                <a href="rental-assistance.html" class="nav-link">Rental Assistance</a>
-                <a href="subscription.html" class="nav-link">Subscription Plans</a>
-            </nav>
-
             <div class="nav-user-group">
                 <a href="tenant-dashboard.html" class="user-avatar" title="My Profile" aria-label="User Profile">DH</a>
             </div>
@@ -371,15 +365,7 @@
             });
         });
 
-        // Save to Favourites toggle
-        const saveFavBtn = document.getElementById('saveFavBtn');
-        const saveFavText = document.getElementById('saveFavText');
-        saveFavBtn.addEventListener('click', () => {
-            const isSaved = saveFavBtn.classList.toggle('saved');
-            saveFavBtn.setAttribute('aria-pressed', String(isSaved));
-            saveFavText.textContent = isSaved ? 'Saved to Favourites' : 'Save to Favourites';
-        });
-
+        // Save to Favourites & forms handled by property-details.js
         // Tab switcher (Request Visit / Send Enquiry)
         const tabVisit = document.getElementById('tabVisit');
         const tabEnquiry = document.getElementById('tabEnquiry');
@@ -398,18 +384,9 @@
         tabVisit.addEventListener('click', () => activateTab(tabVisit, tabEnquiry, panelVisit, panelEnquiry));
         tabEnquiry.addEventListener('click', () => activateTab(tabEnquiry, tabVisit, panelEnquiry, panelVisit));
 
-        // Demo form submit feedback
-        panelVisit.addEventListener('submit', (e) => {
-            e.preventDefault();
-            document.getElementById('visitFeedback').hidden = false;
-        });
-
-        panelEnquiry.addEventListener('submit', (e) => {
-            e.preventDefault();
-            document.getElementById('enquiryFeedback').hidden = false;
-        });
     </script>
     <script src="../JS/session.js" data-optional="true"></script>
+    <script src="../JS/property-details.js?v=3"></script>
 </body>
 
 </html>

@@ -121,19 +121,29 @@ def get_property(property_id: int, user: dict | None = Depends(get_optional_user
     if row["status"] != "approved" and not (is_owner or is_admin):
         raise HTTPException(status_code=404, detail="Property not found.")
 
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sign in and upgrade to Direct Door Plus to view full property details.",
+        )
+
     is_paid_tenant = bool(
-        user and user["role"] == "tenant" and get_active_paid_subscription(user["id"])
+        user["role"] == "tenant" and get_active_paid_subscription(user["id"])
     )
-    unlocked = is_owner or is_admin or is_paid_tenant
+    if not (is_owner or is_admin or is_paid_tenant):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Active paid tenant subscription required to view full property details.",
+        )
+
     data = _serialize_public(row)
-    data["contact_locked"] = not unlocked
-    if unlocked:
-        data["address"] = row["address"]
-        data["owner_contact"] = {
-            "full_name": row["owner_name"],
-            "phone": row["owner_phone"],
-            "email": row["owner_email"],
-        }
+    data["contact_locked"] = False
+    data["address"] = row["address"]
+    data["owner_contact"] = {
+        "full_name": row["owner_name"],
+        "phone": row["owner_phone"],
+        "email": row["owner_email"],
+    }
     return {"property": data}
 
 
