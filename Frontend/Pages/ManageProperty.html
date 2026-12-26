@@ -803,57 +803,8 @@
     }
     mobileMenuBtn.addEventListener('click', toggleSidebar);
     sidebarOverlay.addEventListener('click', toggleSidebar);
-
-    // Filter tabs logic
-    const filterTabs = document.querySelectorAll('.filter-tab');
-    const cards = document.querySelectorAll('.property-mgmt-card');
-
-    filterTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        filterTabs.forEach(t => {
-          t.classList.remove('active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-
-        const filter = tab.dataset.filter;
-        cards.forEach(card => {
-          if (filter === 'all' || card.dataset.status === filter) {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
-        });
-      });
-    });
-
-    // Availability toggle switch
-    function toggleAvailability(checkbox) {
-      const label = document.getElementById(checkbox.dataset.target);
-      if (checkbox.checked) {
-        label.textContent = 'Available';
-        label.classList.remove('is-rented');
-      } else {
-        label.textContent = 'Rented Out';
-        label.classList.add('is-rented');
-      }
-    }
-
-    // Mark as Rented action
-    function markAsRented(button, labelId) {
-      const card = button.closest('.property-mgmt-card');
-      const checkbox = card.querySelector('input[type="checkbox"]');
-      const label = document.getElementById(labelId);
-      if (checkbox && label) {
-        checkbox.checked = false;
-        label.textContent = 'Rented Out';
-        label.classList.add('is-rented');
-      }
-      button.textContent = 'Rented';
-      button.disabled = true;
-    }
   </script>
   <script src="../JS/session.js" data-roles="owner"></script>
+  <script src="../JS/manage-properties.js"></script>
 </body>
 </html>
