@@ -1,0 +1,115 @@
+(async function initPropertyDetails() {
+    const FALLBACK_IMG = "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80";
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) return;
+
+    function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        }[c]));
+    }
+
+    function fmtRent(n) {
+        return `₹${Number(n || 0).toLocaleString("en-IN")}`;
+    }
+
+    try {
+        const res = await fetch(`/api/properties/${encodeURIComponent(id)}`, { credentials: "same-origin" });
+        if (!res.ok) return;
+        const { property: p } = await res.json();
+
+        document.title = `${p.title} — Direct Door`;
+        const titleEl = document.querySelector(".details-title");
+        if (titleEl) titleEl.textContent = p.title;
+
+        const crumbCur = document.querySelector(".breadcrumb-current");
+        if (crumbCur) crumbCur.textContent = p.title;
+
+        const mainImg = document.getElementById("mainGalleryImg");
+        if (mainImg && p.image_url) {
+            mainImg.src = p.image_url || FALLBACK_IMG;
+            mainImg.alt = p.title;
+        }
+
+        const addrEl = document.querySelector(".details-address");
+        if (addrEl) {
+            const locText = p.contact_locked
+                ? `${p.locality}, ${p.city} (exact address unlocked on Direct Door Plus)`
+                : `${p.address}, ${p.locality}, ${p.city}`;
+            addrEl.textContent = `📍 ${locText}`;
+        }
+
+        const descEl = document.querySelector(".details-description");
+        if (descEl && p.description) {
+            descEl.innerHTML = `<p>${esc(p.description)}</p>`;
+        }
+
+        const amenitiesEl = document.querySelector(".amenities-grid");
+        if (amenitiesEl && p.facilities?.length) {
+            amenitiesEl.innerHTML = p.facilities.map((f) => `
+                <div class="amenity-item">
+                    <div><strong>${esc(f)}</strong><span>Available</span></div>
+                </div>`).join("");
+        }
+
+        const rentEl = document.querySelector(".action-rent");
+        if (rentEl) rentEl.innerHTML = `${fmtRent(p.rent_monthly)} <span>/ month</span>`;
+        const depEl = document.querySelector(".action-deposit");
+        if (depEl) depEl.textContent = `Security Deposit: ${fmtRent(p.deposit)}`;
+
+        const sidebarCard = document.querySelector(".details-sidebar .card");
+        const saveBtn = document.getElementById("saveFavBtn");
+        const saveText = document.getElementById("saveFavText");
+
+        if (p.contact_locked) {
+            const lockBox = document.createElement("div");
+            lockBox.className = "card";
+            lockBox.style.cssText = "margin-top:16px;padding:14px;background:#EFF6FF;border:1px solid #BFDBFE;";
+            lockBox.innerHTML = `
+                <strong style="color:#1E3A8A;display:block;margin-bottom:6px;">Unlock Owner Contact &amp; Booking</strong>
+                <p class="text-muted" style="font-size:0.875rem;margin-bottom:10px;">
+                    Basic (Free) shows search results only. Upgrade to Direct Door Plus for owner contact, saving, visits, enquiries &amp; rental assistance.
+                </p>
+                <a href="subscription.html" class="btn btn-primary btn-full">Upgrade Plan →</a>`;
+            sidebarCard?.appendChild(lockBox);
+
+            const tabs = sidebarCard?.querySelector(".action-tabs");
+            const vPanel = document.getElementById("panelVisit");
+            const ePanel = document.getElementById("panelEnquiry");
+            if (tabs) tabs.hidden = true;
+            if (vPanel) vPanel.hidden = true;
+            if (ePanel) ePanel.hidden = true;
+            if (saveBtn) {
+                saveBtn.onclick = () => { window.location.href = "/Pages/subscription.html"; };
+                if (saveText) saveText.textContent = "Upgrade to Save Property";
+            }
+        } else if (p.owner_contact) {
+            const contactBox = document.createElement("div");
+            contactBox.style.cssText = "margin-top:16px;padding:12px;border-radius:8px;background:#F0FDFA;border:1px solid #99F6E4;font-size:0.875rem;";
+            contactBox.innerHTML = `
+                <strong style="color:#0F766E;display:block;margin-bottom:4px;">Direct Owner Contact</strong>
+                <div>${esc(p.owner_contact.full_name)}</div>
+                <div>${esc(p.owner_contact.phone || "No phone added")}</div>
+                <div>${esc(p.owner_contact.email)}</div>`;
+            sidebarCard?.querySelector(".action-card-price")?.after(contactBox);
+
+            if (saveBtn) {
+                saveBtn.onclick = async () => {
+                    const isSaved = saveBtn.getAttribute("aria-pressed") === "true";
+                    const r = await fetch(`/api/saved/${encodeURIComponent(p.id)}`, {
+                        method: isSaved ? "DELETE" : "POST",
+                        credentials: "same-origin",
+                    });
+                    if (r.ok) {
+                        const next = !isSaved;
+                        saveBtn.setAttribute("aria-pressed", String(next));
+                        saveBtn.classList.toggle("saved", next);
+                        if (saveText) saveText.textContent = next ? "Saved to Properties" : "Save to Favourites";
+                    }
+                };
+            }
+        }
+    } catch {
+        // Keep page intact if API is unavailable
+    }
+})();

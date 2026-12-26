@@ -490,71 +490,9 @@
         });
 
         overlay.addEventListener('click', closeSidebar);
-
-        // Client-side filter & sort for sample cards
-        const filterForm = document.getElementById('filterForm');
-        const resetBtn = document.getElementById('resetFiltersBtn');
-        const sortSelect = document.getElementById('sortSelect');
-        const resultsCount = document.getElementById('resultsCount');
-        const propertyGrid = document.getElementById('propertyGrid');
-        const cards = Array.from(propertyGrid.querySelectorAll('.property-card'));
-
-        function applyFilters() {
-            const locality = document.getElementById('filterLocality').value.trim().toLowerCase();
-            const type = document.getElementById('filterType').value;
-            const maxRentVal = document.getElementById('filterRent').value;
-            const maxRent = maxRentVal ? Number(maxRentVal) : Infinity;
-            const selectedFacilities = Array.from(
-                filterForm.querySelectorAll('input[name="facilities"]:checked')
-            ).map((cb) => cb.value);
-
-            let visibleCount = 0;
-
-            cards.forEach((card) => {
-                const cardLocality = card.dataset.locality;
-                const cardType = card.dataset.type;
-                const cardRent = Number(card.dataset.rent);
-                const cardFacilities = card.dataset.facilities.split(',');
-
-                const matchLocality = !locality || cardLocality.includes(locality);
-                const matchType = type === 'all' || cardType === type;
-                const matchRent = cardRent <= maxRent;
-                const matchFacilities = selectedFacilities.every((f) => cardFacilities.includes(f));
-
-                const isVisible = matchLocality && matchType && matchRent && matchFacilities;
-                card.style.display = isVisible ? 'flex' : 'none';
-                if (isVisible) visibleCount++;
-            });
-
-            const isDefault = !locality && type === 'all' && !maxRentVal && selectedFacilities.length === 0;
-            resultsCount.textContent = isDefault
-                ? 'Showing 24 Approved Rental Properties'
-                : `Showing ${visibleCount} Matching Rental ${visibleCount === 1 ? 'Property' : 'Properties'}`;
-        }
-
-        function sortCards() {
-            const sortBy = sortSelect.value;
-            const sorted = [...cards].sort((a, b) => {
-                if (sortBy === 'rent-asc') {
-                    return Number(a.dataset.rent) - Number(b.dataset.rent);
-                }
-                return Number(a.dataset.order) - Number(b.dataset.order);
-            });
-            sorted.forEach((card) => propertyGrid.appendChild(card));
-        }
-
-        filterForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            applyFilters();
-        });
-
-        resetBtn.addEventListener('click', () => {
-            setTimeout(applyFilters, 0);
-        });
-
-        sortSelect.addEventListener('change', sortCards);
     </script>
     <script src="../JS/session.js" data-roles="tenant" data-optional="true"></script>
+    <script src="../JS/browse.js"></script>
 </body>
 
 </html>

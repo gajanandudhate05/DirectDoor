@@ -269,19 +269,9 @@
         });
 
         overlay.addEventListener('click', closeSidebar);
-
-        // Toggle saved heart state & update KPI count
-        function toggleSavedCard(btn) {
-            const isSaved = btn.classList.toggle('saved');
-            btn.setAttribute('aria-pressed', String(isSaved));
-            btn.setAttribute('aria-label', isSaved ? 'Remove from Favourites' : 'Save to Favourites');
-
-            const countEl = document.getElementById('savedCountValue');
-            const currentCount = parseInt(countEl.textContent, 10);
-            countEl.textContent = isSaved ? currentCount + 1 : Math.max(0, currentCount - 1);
-        }
     </script>
     <script src="../JS/session.js" data-roles="tenant"></script>
+    <script src="../JS/saved.js"></script>
 </body>
 
 </html>
