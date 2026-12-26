@@ -94,9 +94,26 @@
             sidebarCard?.querySelector(".action-card-price")?.after(contactBox);
 
             if (saveBtn) {
+                const fetcher = window.apiFetch || fetch;
+                if (window.currentUser?.role === "tenant") {
+                    try {
+                        const sr = await fetcher("/api/saved", { credentials: "same-origin" });
+                        if (sr.ok) {
+                            const sdata = await sr.json();
+                            const alreadySaved = (sdata.properties || []).some((sp) => sp.id === p.id);
+                            if (alreadySaved) {
+                                saveBtn.setAttribute("aria-pressed", "true");
+                                saveBtn.classList.add("saved");
+                                if (saveText) saveText.textContent = "Saved to Properties";
+                            }
+                        }
+                    } catch {
+                        // Ignore pre-check error
+                    }
+                }
                 saveBtn.onclick = async () => {
                     const isSaved = saveBtn.getAttribute("aria-pressed") === "true";
-                    const r = await fetch(`/api/saved/${encodeURIComponent(p.id)}`, {
+                    const r = await fetcher(`/api/saved/${encodeURIComponent(p.id)}`, {
                         method: isSaved ? "DELETE" : "POST",
                         credentials: "same-origin",
                     });

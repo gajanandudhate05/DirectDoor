@@ -5,13 +5,16 @@
     const paidBtn = document.getElementById("activatePaidBtn");
     const notice = document.getElementById("planNotice");
 
+    const api = (url, opts) => (window.apiFetch || fetch)(url, { credentials: "same-origin", ...opts });
+
     function showNotice(text) {
         if (notice) notice.textContent = text;
     }
 
-    try {
-        const res = await fetch("/api/plans", { credentials: "same-origin" });
-        if (res.ok) {
+    async function loadPlans() {
+        try {
+            const res = await api("/api/plans");
+            if (!res.ok) return;
             const { plans } = await res.json();
             const free = plans.find((p) => p.code === "free");
             const paid = plans.find((p) => p.code === "paid");
@@ -24,14 +27,15 @@
                 document.getElementById("paidPlanPrice").textContent = `₹${Math.round(paid.price_paise / 100)}`;
                 document.getElementById("paidPlanDuration").textContent = `${paid.duration_days} Days · One-Time Payment`;
             }
+        } catch {
+            // Keep fallback copy if API is offline
         }
-    } catch {
-        // Keep fallback copy if API is offline
     }
 
-    try {
-        const res = await fetch("/api/subscriptions/me", { credentials: "same-origin" });
-        if (res.ok) {
+    async function loadSubscriptionStatus() {
+        try {
+            const res = await api("/api/subscriptions/me");
+            if (!res.ok) return;
             const data = await res.json();
             if (data.is_paid && data.active_plan) {
                 const rawExp = String(data.active_plan.expires_at);
@@ -41,18 +45,15 @@
                 freeBtn.textContent = "Included";
                 paidBtn.textContent = "Extend Plan →";
             }
+        } catch {
+            // Leave default Free state
         }
-    } catch {
-        // Leave default Free state
     }
 
     paidBtn?.addEventListener("click", async () => {
         paidBtn.disabled = true;
         try {
-            const res = await fetch("/api/subscriptions/checkout", {
-                method: "POST",
-                credentials: "same-origin",
-            });
+            const res = await api("/api/subscriptions/checkout", { method: "POST" });
             if (res.status === 401) {
                 window.location.href = "/Pages/login.html";
                 return;
@@ -63,11 +64,43 @@
                 return;
             }
             const rupees = Math.round(data.amount_paise / 100);
-            showNotice(`Order ${data.order_id} created for ₹${rupees}. Connect your payment gateway to complete activation via /api/subscriptions/webhook.`);
+            if (!notice) return;
+            notice.innerHTML = "";
+            const text = document.createElement("span");
+            text.textContent = `Order ${data.order_id} created for ₹${rupees}. `;
+            const simBtn = document.createElement("button");
+            simBtn.type = "button";
+            simBtn.className = "btn btn-primary";
+            simBtn.style.cssText = "width:auto;display:inline-flex;margin-left:10px;padding:6px 14px;";
+            simBtn.textContent = "Complete Payment (Dev Mode)";
+            simBtn.addEventListener("click", async () => {
+                simBtn.disabled = true;
+                try {
+                    const act = await api("/api/subscriptions/dev-activate", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ order_id: data.order_id }),
+                    });
+                    const actData = await act.json().catch(() => null);
+                    if (!act.ok) {
+                        showNotice(actData?.detail || "Could not activate subscription.");
+                        return;
+                    }
+                    await loadSubscriptionStatus();
+                    showNotice("Payment verified! Direct Door Plus is now active — owner contact, saving, visits, enquiries & rental assistance are unlocked.");
+                } catch {
+                    showNotice("Network error completing payment.");
+                }
+            });
+            notice.appendChild(text);
+            notice.appendChild(simBtn);
         } catch {
             showNotice("Network error. Please try again.");
         } finally {
             paidBtn.disabled = false;
         }
     });
+
+    await loadPlans();
+    await loadSubscriptionStatus();
 })();
