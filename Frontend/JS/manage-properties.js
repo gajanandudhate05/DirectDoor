@@ -109,7 +109,8 @@
         if (!cb) return;
         const propId = Number(cb.dataset.id);
         const next = cb.checked;
-        const res = await fetch(`/api/owner/properties/${propId}/availability`, {
+        const fetcher = window.apiFetch || fetch;
+        const res = await fetcher(`/api/owner/properties/${propId}/availability`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             credentials: "same-origin",
@@ -129,13 +130,22 @@
     });
 
     try {
-        const res = await fetch("/api/owner/properties", { credentials: "same-origin" });
-        if (!res.ok) return;
+        const fetcher = window.apiFetch || fetch;
+        const res = await fetcher("/api/owner/properties", { credentials: "same-origin" });
+        if (!res.ok) {
+            const err = await res.json().catch(() => null);
+            stack.innerHTML = `<div class="card" style="padding:28px 24px;text-align:center;color:#991B1B;">
+                Could not load your properties (${res.status}): ${esc(err?.detail || "Please sign in again.")}
+            </div>`;
+            return;
+        }
         const data = await res.json();
         allProps = data.properties || [];
         updateTabCounts();
         renderList();
     } catch {
-        // Keep page intact if API is unavailable
+        stack.innerHTML = `<div class="card" style="padding:28px 24px;text-align:center;color:#991B1B;">
+            Network error loading your properties. Make sure uvicorn is running on :8000.
+        </div>`;
     }
 })();

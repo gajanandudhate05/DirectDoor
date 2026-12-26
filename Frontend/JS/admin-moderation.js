@@ -85,8 +85,13 @@
     }
 
     async function load() {
-        const res = await fetch("/api/admin/properties", { credentials: "same-origin" });
-        if (!res.ok) return;
+        const fetcher = window.apiFetch || fetch;
+        const res = await fetcher("/api/admin/properties", { credentials: "same-origin" });
+        if (!res.ok) {
+            const err = await res.json().catch(() => null);
+            area.innerHTML = `<div class="mod-card" style="display:block;text-align:center;padding:36px;color:#991B1B;">Could not load queue (${res.status}): ${esc(err?.detail || "Please sign in as Admin.")}</div>`;
+            return;
+        }
         const data = await res.json();
         allProps = data.properties || [];
         updateTabs();

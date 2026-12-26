@@ -6,17 +6,25 @@
         .filter(Boolean);
     const isOptional = scriptEl?.dataset.optional === "true";
 
-    async function fetchMe() {
-        let res = await fetch("/auth/me", { credentials: "same-origin" });
+    async function apiFetch(url, options = {}) {
+        const opts = { credentials: "same-origin", ...options };
+        let res = await fetch(url, opts);
         if (res.status === 401) {
             const refreshed = await fetch("/auth/refresh", {
                 method: "POST",
                 credentials: "same-origin",
             });
             if (refreshed.ok) {
-                res = await fetch("/auth/me", { credentials: "same-origin" });
+                res = await fetch(url, opts);
             }
         }
+        return res;
+    }
+
+    window.apiFetch = apiFetch;
+
+    async function fetchMe() {
+        const res = await apiFetch("/auth/me");
         if (!res.ok) return null;
         const data = await res.json().catch(() => null);
         return data?.user || null;

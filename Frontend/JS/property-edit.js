@@ -32,7 +32,8 @@
 
     if (editId) {
         try {
-            const res = await fetch("/api/owner/properties", { credentials: "same-origin" });
+            const fetcher = window.apiFetch || fetch;
+            const res = await fetcher("/api/owner/properties", { credentials: "same-origin" });
             if (res.ok) {
                 const { properties = [] } = await res.json();
                 const prop = properties.find((p) => String(p.id) === String(editId));
@@ -92,7 +93,8 @@
         }
 
         try {
-            const res = await fetch(url, {
+            const fetcher = window.apiFetch || fetch;
+            const res = await fetcher(url, {
                 method,
                 headers: { "Content-Type": "application/json" },
                 credentials: "same-origin",

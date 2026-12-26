@@ -1,6 +1,7 @@
 (async function initOwnerDashboard() {
     try {
-        const res = await fetch("/api/owner/properties", { credentials: "same-origin" });
+        const fetcher = window.apiFetch || fetch;
+        const res = await fetcher("/api/owner/properties", { credentials: "same-origin" });
         if (!res.ok) return;
         const { properties = [] } = await res.json();
         const total = properties.length;
