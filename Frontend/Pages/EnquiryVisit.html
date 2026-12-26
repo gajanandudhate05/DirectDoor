@@ -722,13 +722,13 @@
       </div>
 
       <div class="filter-tabs" role="tablist">
-        <button class="tab-btn active" onclick="filterCards('all', this)">All (4)</button>
-        <button class="tab-btn" onclick="filterCards('pending', this)">Pending Action (2)</button>
-        <button class="tab-btn" onclick="filterCards('confirmed', this)">Confirmed (2)</button>
+        <button type="button" class="tab-btn active" data-filter="all">All (0)</button>
+        <button type="button" class="tab-btn" data-filter="pending">Pending Action (0)</button>
+        <button type="button" class="tab-btn" data-filter="confirmed">Confirmed / Replied (0)</button>
       </div>
     </header>
 
-    <main class="content-area">
+    <main class="content-area" id="ownerCardsContainer">
 
       <!-- Card 1: Both Visit Request + Enquiry -->
       <article class="interaction-card" data-status="pending" id="card-1">
@@ -900,17 +900,21 @@
     <div class="modal-box">
       <h3>Propose New Visit Time</h3>
       <p id="modalTenantText">Suggest an alternate slot for the property visit.</p>
-      <form onsubmit="submitReschedule(event)">
+      <form id="rescheduleForm">
         <div class="form-group">
           <label for="newDate">New Date</label>
-          <input type="date" id="newDate" class="modal-input" value="2026-12-23" required />
+          <input type="date" id="newDate" class="modal-input" required />
         </div>
         <div class="form-group">
           <label for="newTime">New Time</label>
-          <input type="time" id="newTime" class="modal-input" value="15:00" required />
+          <input type="time" id="newTime" class="modal-input" required />
+        </div>
+        <div class="form-group">
+          <label for="rescheduleNote">Note for Tenant (Optional)</label>
+          <input type="text" id="rescheduleNote" class="modal-input" placeholder="e.g., Available after 4 PM" />
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn btn-outline" onclick="closeRescheduleModal()">Cancel</button>
+          <button type="button" class="btn btn-outline" id="cancelRescheduleBtn">Cancel</button>
           <button type="submit" class="btn btn-primary">Send Proposal</button>
         </div>
       </form>
@@ -919,98 +923,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    let activeSlotElementId = null;
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2800);
-    }
-
-    function filterCards(status, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      document.querySelectorAll('.interaction-card').forEach(card => {
-        if (status === 'all' || card.dataset.status === status) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-    }
-
-    function updateVisitStatus(cardId, action) {
-      const headerPill = document.getElementById('card1-header-pill');
-      const visitBadge = document.getElementById('card1-visit-badge');
-      const card = document.getElementById(cardId);
-      const actions = document.getElementById('card1-actions');
-
-      if (action === 'accepted') {
-        headerPill.className = 'status-pill pill-emerald';
-        headerPill.textContent = 'Visit Confirmed';
-        visitBadge.className = 'status-pill pill-emerald';
-        visitBadge.textContent = 'Confirmed';
-        card.dataset.status = 'confirmed';
-        actions.innerHTML = `<span style="font-size:13px;font-weight:600;color:#065F46;">Visit slot accepted and tenant notified.</span>`;
-        showToast('Visit request accepted for Rohan Kulkarni.');
-      } else {
-        headerPill.className = 'status-pill pill-rose';
-        headerPill.textContent = 'Visit Declined';
-        visitBadge.className = 'status-pill pill-rose';
-        visitBadge.textContent = 'Declined';
-        actions.innerHTML = `<span style="font-size:13px;font-weight:600;color:#991B1B;">Visit request declined.</span>`;
-        showToast('Visit request declined.');
-      }
-    }
-
-    function sendReply(event, threadId, inputId) {
-      event.preventDefault();
-      const input = document.getElementById(inputId);
-      const text = input.value.trim();
-      if (!text) return;
-
-      const thread = document.getElementById(threadId);
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      const bubble = document.createElement('div');
-      bubble.className = 'message-bubble bubble-owner';
-      bubble.innerHTML = `${text}<span class="bubble-meta">You • Just now (${now})</span>`;
-      thread.appendChild(bubble);
-
-      input.value = '';
-      showToast('Reply sent to tenant.');
-    }
-
-    function openRescheduleModal(slotElementId, tenantName) {
-      activeSlotElementId = slotElementId;
-      document.getElementById('modalTenantText').textContent = `Suggest a new date and time for ${tenantName}.`;
-      document.getElementById('rescheduleModal').classList.add('open');
-    }
-
-    function closeRescheduleModal() {
-      document.getElementById('rescheduleModal').classList.remove('open');
-    }
-
-    function submitReschedule(event) {
-      event.preventDefault();
-      const dateVal = document.getElementById('newDate').value;
-      const timeVal = document.getElementById('newTime').value;
-
-      if (activeSlotElementId && dateVal && timeVal) {
-        const dt = new Date(`${dateVal}T${timeVal}`);
-        const formatted = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
-                          ' at ' +
-                          dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-        document.getElementById(activeSlotElementId).textContent = formatted;
-      }
-
-      closeRescheduleModal();
-      showToast('New visit time proposed to tenant.');
-    }
-  </script>
   <script src="../JS/session.js" data-roles="owner"></script>
+  <script src="../JS/owner-enquiry-visit.js"></script>
 </body>
 </html>
