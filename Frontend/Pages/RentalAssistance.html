@@ -682,16 +682,10 @@
 
       <!-- Top Status Summary Pills -->
       <div class="status-summary-bar" role="tablist" aria-label="Filter assistance requests">
-        <button class="summary-pill active" onclick="filterRequests('all', this)">All Requests (18)</button>
-        <button class="summary-pill" onclick="filterRequests('Submitted', this)">
-          <span class="pill-dot dot-amber"></span>Submitted (4)
-        </button>
-        <button class="summary-pill" onclick="filterRequests('In Progress', this)">
-          <span class="pill-dot dot-blue"></span>In Progress (5)
-        </button>
-        <button class="summary-pill" onclick="filterRequests('Resolved', this)">
-          <span class="pill-dot dot-emerald"></span>Resolved (9)
-        </button>
+        <button type="button" class="summary-pill active" data-status="all">All Requests (0)</button>
+        <button type="button" class="summary-pill" data-status="submitted">Submitted (0)</button>
+        <button type="button" class="summary-pill" data-status="in_progress">In Progress (0)</button>
+        <button type="button" class="summary-pill" data-status="resolved">Resolved (0)</button>
       </div>
 
       <!-- Split Layout (60% Left Table / 40% Right Resolution Panel) -->
@@ -710,7 +704,7 @@
                   <th>Request ID</th>
                   <th>Tenant Name & Phone</th>
                   <th>Category</th>
-                  <th>Linked Property ID</th>
+                  <th>Submitted Date</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -777,36 +771,34 @@
         <!-- Right Card: Update Selected Request -->
         <section class="card" aria-label="Update Selected Request">
           <div class="card-header">
-            <h2 class="card-title" id="panelTitle">Update Selected Request — #REQ-104</h2>
+            <h2 class="card-title" id="panelTitle">Select a Request</h2>
           </div>
 
           <div class="req-detail-box">
             <div class="detail-meta-row">
               <div>
-                <strong id="detailTenant">Ananya Verma</strong>
-                <span style="color:var(--text-muted);font-size:12px;" id="detailPhone"> · +91 98234 55102</span>
+                <strong id="detailTenant">—</strong>
+                <span style="color:var(--text-muted);font-size:12px;" id="detailPhone"></span>
               </div>
-              <span class="category-tag" id="detailCategory">Shortlisting</span>
+              <span class="category-tag" id="detailCategory">—</span>
             </div>
             <div class="detail-meta-row">
-              <span class="detail-label">Linked Property</span>
-              <span class="prop-id" id="detailProp">PROP-204</span>
+              <span class="detail-label">Current Status</span>
+              <span class="prop-id" id="detailProp">—</span>
             </div>
             <div>
               <div class="detail-label" style="margin-bottom:4px;">Tenant Requirement</div>
-              <p class="detail-requirement" id="detailDesc">
-                Looking for a 2 BHK semi-furnished flat near Kothrud or Karve Nagar under ₹18,000/mo with covered 2-wheeler parking. Need help shortlisting 3 verified options before this weekend.
-              </p>
+              <p class="detail-requirement" id="detailDesc">Click a request row on the left to view details.</p>
             </div>
           </div>
 
-          <form onsubmit="saveUpdate(event)">
+          <form id="assistanceUpdateForm">
             <div class="form-group">
               <label for="statusSelect">Status</label>
               <select id="statusSelect" class="form-select">
-                <option value="Submitted" selected>Submitted</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Resolved">Resolved</option>
+                <option value="submitted">Submitted</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
               </select>
             </div>
 
@@ -829,64 +821,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    let selectedRow = document.querySelector('#requestsTableBody tr.selected');
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2800);
-    }
-
-    function filterRequests(status, btn) {
-      document.querySelectorAll('.summary-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-
-      document.querySelectorAll('#requestsTableBody tr').forEach(row => {
-        if (status === 'all' || row.dataset.status === status) {
-          row.classList.remove('hidden');
-        } else {
-          row.classList.add('hidden');
-        }
-      });
-    }
-
-    function selectRequest(row) {
-      document.querySelectorAll('#requestsTableBody tr').forEach(r => r.classList.remove('selected'));
-      row.classList.add('selected');
-      selectedRow = row;
-
-      document.getElementById('panelTitle').textContent = `Update Selected Request — #${row.dataset.id}`;
-      document.getElementById('detailTenant').textContent = row.dataset.tenant;
-      document.getElementById('detailPhone').textContent = ` · ${row.dataset.phone}`;
-      document.getElementById('detailCategory').textContent = row.dataset.category;
-      document.getElementById('detailProp').textContent = row.dataset.prop;
-      document.getElementById('detailDesc').textContent = row.dataset.desc;
-      document.getElementById('statusSelect').value = row.dataset.status;
-      document.getElementById('resolutionNotes').value = row.dataset.notes || '';
-    }
-
-    function saveUpdate(event) {
-      event.preventDefault();
-      if (!selectedRow) return;
-
-      const newStatus = document.getElementById('statusSelect').value;
-      const notes = document.getElementById('resolutionNotes').value.trim();
-
-      selectedRow.dataset.status = newStatus;
-      selectedRow.dataset.notes = notes;
-
-      const badge = selectedRow.querySelector('.status-badge');
-      badge.textContent = newStatus;
-      badge.className = 'status-badge ' + (
-        newStatus === 'Submitted' ? 'badge-amber' :
-        newStatus === 'In Progress' ? 'badge-blue' : 'badge-emerald'
-      );
-
-      showToast(`Update saved & sent for #${selectedRow.dataset.id} (${newStatus}).`);
-    }
-  </script>
   <script src="../JS/session.js" data-roles="admin"></script>
+  <script src="../JS/admin-assistance.js"></script>
 </body>
 </html>
