@@ -672,120 +672,15 @@
       <main class="dashboard-content">
         <!-- Filter Tabs -->
         <div class="filter-tabs" role="tablist" aria-label="Filter Properties">
-          <button class="filter-tab active" role="tab" aria-selected="true" data-filter="all">
-            All Properties (4)
-          </button>
-          <button class="filter-tab" role="tab" aria-selected="false" data-filter="approved">
-            Approved (2)
-          </button>
-          <button class="filter-tab" role="tab" aria-selected="false" data-filter="pending">
-            Pending Review (1)
-          </button>
-          <button class="filter-tab" role="tab" aria-selected="false" data-filter="rejected">
-            Rejected (1)
-          </button>
+          <button class="filter-tab active" role="tab" aria-selected="true" data-filter="all">All Properties (0)</button>
+          <button class="filter-tab" role="tab" aria-selected="false" data-filter="approved">Approved (0)</button>
+          <button class="filter-tab" role="tab" aria-selected="false" data-filter="pending">Pending Review (0)</button>
+          <button class="filter-tab" role="tab" aria-selected="false" data-filter="rejected">Rejected (0)</button>
         </div>
 
         <!-- Stacked Horizontal Property Management Cards -->
         <section class="properties-stack" id="propertiesStack">
-
-          <!-- Card 1: Approved -->
-          <article class="property-mgmt-card" data-status="approved">
-            <div class="property-thumb">
-              <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=480&q=80" alt="2 BHK Spacious Flat in Kothrud" />
-              <span class="verified-tag">Verified Owner</span>
-            </div>
-
-            <div class="property-info">
-              <div class="property-info-top">
-                <span class="status-badge status-approved">Approved</span>
-                <span class="property-id">ID: #DD-1042</span>
-              </div>
-              <h2 class="property-title">
-                <a href="property-details.html?id=1042">2 BHK Spacious Flat in Kothrud</a>
-              </h2>
-              <p class="property-rent">₹18,000 / mo <span class="divider">|</span> Deposit: ₹40,000</p>
-              <div class="property-meta">
-                <span>Kothrud, Pune</span>
-                <span>•</span>
-                <span>12 Active Enquiries</span>
-                <span>•</span>
-                <span>3 Scheduled Visits</span>
-              </div>
-            </div>
-
-            <div class="property-controls">
-              <div class="availability-toggle-wrap">
-                <span class="toggle-label" id="label-1">Available</span>
-                <label class="switch" aria-label="Toggle availability for 2 BHK Spacious Flat in Kothrud">
-                  <input type="checkbox" checked data-target="label-1" onchange="toggleAvailability(this)" />
-                  <span class="slider"></span>
-                </label>
-              </div>
-              <div class="control-buttons">
-                <a href="propertyEdit.html?edit=1042" class="btn btn-outline">Edit Listing</a>
-                <button type="button" class="btn btn-secondary" onclick="markAsRented(this, 'label-1')">Mark as Rented</button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Card 2: Pending Admin Review -->
-          <article class="property-mgmt-card" data-status="pending">
-            <div class="property-thumb">
-              <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=480&q=80" alt="1 RK Studio near Karve Nagar" />
-            </div>
-
-            <div class="property-info">
-              <div class="property-info-top">
-                <span class="status-badge status-pending">Pending Admin Review</span>
-                <span class="property-id">ID: #DD-1089</span>
-              </div>
-              <h2 class="property-title">
-                <a href="property-details.html?id=1089">1 RK Studio near Karve Nagar</a>
-              </h2>
-              <p class="property-rent">₹9,500 / mo <span class="divider">|</span> Deposit: ₹20,000</p>
-              <div class="property-meta">
-                <span>Karve Nagar, Pune</span>
-                <span>•</span>
-                <span>Submitted on Dec 17, 2026</span>
-              </div>
-            </div>
-
-            <div class="property-controls">
-              <div class="control-buttons">
-                <a href="propertyEdit.html?edit=1089" class="btn btn-outline">Edit Listing</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Card 3: Rejected -->
-          <article class="property-mgmt-card" data-status="rejected">
-            <div class="property-thumb">
-              <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=480&q=80" alt="Shared PG Room in Baner" />
-            </div>
-
-            <div class="property-info">
-              <div class="property-info-top">
-                <span class="status-badge status-rejected">Rejected</span>
-                <span class="property-id">ID: #DD-1054</span>
-              </div>
-              <h2 class="property-title">
-                <a href="property-details.html?id=1054">Shared PG Room in Baner</a>
-              </h2>
-              <p class="property-rent">₹7,500 / mo <span class="divider">|</span> Deposit: ₹15,000</p>
-              <div class="feedback-alert" role="alert">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                <span><strong>Admin Feedback:</strong> Please upload clearer bedroom and washroom photos</span>
-              </div>
-            </div>
-
-            <div class="property-controls">
-              <div class="control-buttons">
-                <a href="propertyEdit.html?edit=1054&resubmit=true" class="btn btn-primary">Edit & Resubmit</a>
-              </div>
-            </div>
-          </article>
-
+          <div class="card" style="padding:36px 24px;text-align:center;"><p class="text-muted">Loading your properties...</p></div>
         </section>
       </main>
     </div>
