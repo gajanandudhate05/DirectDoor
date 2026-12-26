@@ -14,7 +14,32 @@
     }
 
     try {
-        const res = await fetch(`/api/properties/${encodeURIComponent(id)}`, { credentials: "same-origin" });
+        const fetcher = window.apiFetch || fetch;
+        const res = await fetcher(`/api/properties/${encodeURIComponent(id)}`, { credentials: "same-origin" });
+        if (res.status === 401) {
+            window.location.href = "/Pages/login.html";
+            return;
+        }
+        if (res.status === 403) {
+            const mainEl = document.querySelector(".details-main");
+            if (mainEl) {
+                mainEl.innerHTML = `
+                    <div class="container" style="max-width:520px;padding:64px 20px;">
+                        <div class="card" style="text-align:center;padding:36px 28px;">
+                            <div style="font-size:36px;margin-bottom:12px;">🔒</div>
+                            <h1 style="font-size:1.5rem;font-weight:700;color:#0F172A;margin-bottom:10px;">Upgrade Required</h1>
+                            <p class="text-muted" style="margin-bottom:22px;">
+                                Basic (Free) shows search results only. Upgrade to <strong>Direct Door Plus</strong> to view full property details, exact address, owner contact, save favourites, book visits &amp; use Rental Assistance.
+                            </p>
+                            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                                <a href="subscription.html" class="btn btn-primary">Upgrade Plan →</a>
+                                <a href="browse.html" class="btn btn-outline">Back to Browse</a>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            return;
+        }
         if (!res.ok) return;
         const { property: p } = await res.json();
 

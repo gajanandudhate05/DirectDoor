@@ -10,6 +10,51 @@
     const rentSelect = document.getElementById("filterRent");
 
     let savedIds = new Set();
+    let isLoggedIn = false;
+    let canViewDetails = false;
+
+    const fetcher = (url, opts) => (window.apiFetch || fetch)(url, { credentials: "same-origin", ...opts });
+
+    function showUpgradeModal(reason = "View full property details, exact address, owner contact, save favourites, book visits & get Complete Rental Assistance.") {
+        let modal = document.getElementById("upgradeModal");
+        if (!modal) {
+            modal = document.createElement("div");
+            modal.id = "upgradeModal";
+            modal.setAttribute("role", "dialog");
+            modal.setAttribute("aria-modal", "true");
+            modal.setAttribute("aria-labelledby", "upgradeModalTitle");
+            modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:2000;";
+            modal.innerHTML = `
+                <div style="background:#fff;border-radius:14px;max-width:440px;width:100%;padding:28px;box-shadow:0 20px 50px rgba(15,23,42,0.25);text-align:center;">
+                    <div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:#EFF6FF;color:#1E3A8A;margin-bottom:14px;font-size:22px;">🔒</div>
+                    <h2 id="upgradeModalTitle" style="font-size:1.25rem;font-weight:700;color:#0F172A;margin-bottom:8px;">Upgrade to Direct Door Plus</h2>
+                    <p id="upgradeModalMsg" style="color:#64748B;font-size:0.92rem;line-height:1.55;margin-bottom:20px;"></p>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <a id="upgradeModalCta" href="subscription.html" class="btn btn-primary btn-full">Upgrade Plan →</a>
+                        <a id="upgradeModalLogin" href="login.html" class="btn btn-outline btn-full" hidden>Sign In</a>
+                        <button type="button" id="upgradeModalClose" style="background:none;border:none;color:#64748B;font-size:0.9rem;cursor:pointer;padding:6px;">Maybe Later</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal || e.target.id === "upgradeModalClose") modal.style.display = "none";
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") modal.style.display = "none";
+            });
+        }
+        modal.querySelector("#upgradeModalMsg").textContent = reason;
+        const cta = modal.querySelector("#upgradeModalCta");
+        const loginLink = modal.querySelector("#upgradeModalLogin");
+        if (isLoggedIn) {
+            cta.style.display = "inline-flex";
+            loginLink.style.display = "none";
+        } else {
+            cta.style.display = "none";
+            loginLink.style.display = "inline-flex";
+        }
+        modal.style.display = "flex";
+    }
 
     function esc(str) {
         return String(str ?? "").replace(/[&<>"']/g, (c) => ({
@@ -21,9 +66,24 @@
         return `₹${Number(n || 0).toLocaleString("en-IN")}`;
     }
 
-    async function loadSavedIds() {
+    async function loadAccessAndSaved() {
         try {
-            const res = await fetch("/api/saved", { credentials: "same-origin" });
+            const subRes = await fetcher("/api/subscriptions/me");
+            if (subRes.ok) {
+                isLoggedIn = true;
+                const sub = await subRes.json();
+                canViewDetails = Boolean(sub.is_paid || sub.role === "owner" || sub.role === "admin");
+            }
+        } catch {
+            isLoggedIn = false;
+            canViewDetails = false;
+        }
+        if (!canViewDetails) {
+            savedIds = new Set();
+            return;
+        }
+        try {
+            const res = await fetcher("/api/saved");
             if (res.ok) {
                 const data = await res.json();
                 savedIds = new Set((data.properties || []).map((p) => p.id));
@@ -95,20 +155,29 @@
     }
 
     grid.addEventListener("click", async (e) => {
+        const detailsLink = e.target.closest('a[href^="property-details.html"]');
+        if (detailsLink && !canViewDetails) {
+            e.preventDefault();
+            showUpgradeModal(
+                isLoggedIn
+                    ? "Basic (Free) shows search results only. Upgrade to Direct Door Plus to open full property details, view owner contact, save favourites, book visits & get Complete Rental Assistance."
+                    : "Sign in and upgrade to Direct Door Plus to view full property details, owner contact, save favourites & book visits."
+            );
+            return;
+        }
         const btn = e.target.closest(".fav-btn");
         if (!btn) return;
         const propId = Number(btn.dataset.id);
         const currentlySaved = btn.classList.contains("saved");
-        const res = await fetch(`/api/saved/${propId}`, {
+        const res = await fetcher(`/api/saved/${propId}`, {
             method: currentlySaved ? "DELETE" : "POST",
-            credentials: "same-origin",
         });
-        if (res.status === 401) {
-            window.location.href = "/Pages/login.html";
-            return;
-        }
-        if (res.status === 403) {
-            window.location.href = "/Pages/subscription.html";
+        if (res.status === 401 || res.status === 403) {
+            showUpgradeModal(
+                res.status === 401
+                    ? "Sign in and upgrade to Direct Door Plus to save favourite properties."
+                    : "Saving favourite properties requires Direct Door Plus. Basic (Free) shows search results only."
+            );
             return;
         }
         if (res.ok) {
@@ -132,6 +201,6 @@
     resetBtn.addEventListener("click", () => setTimeout(loadProperties, 0));
     sortSelect.addEventListener("change", loadProperties);
 
-    await loadSavedIds();
+    await loadAccessAndSaved();
     await loadProperties();
 })();
