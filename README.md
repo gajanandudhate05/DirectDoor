@@ -7,7 +7,7 @@
 - **Public & Auth**: Landing page with search, user sign-in, and account registration (Room Finder / Room Owner).
 - **Room Finder (Tenant)**: Browse and filter rental listings, view property details, manage saved properties, track visits & enquiries, submit rental assistance requests, and compare subscription plans.
 - **Room Owner**: Owner dashboard overview, manage listed properties (approved, pending, rejected, availability toggle), add/edit listings, and handle tenant enquiries & visit requests.
-- **Platform Admin**: Overview dashboard, room owners directory, property listing moderation queue, rental assistance queue, complaints review, and subscription plan/activation management.
+- **Platform Admin**: Overview dashboard, room owners directory, property listing moderation queue, rental assistance queue, and subscription plan/activation management.
 
 ## Tech Stack
 
@@ -43,7 +43,6 @@ DirectDoor/
     │   ├── ownerRegisterProperty.html        # Room owners directory
     │   ├── propertyList.html                 # Property moderation queue
     │   ├── RentalAssistance.html             # Admin assistance queue
-    │   ├── complainReivew.html               # Complaints review
     │   └── ActivationSubscriptionPlane.html  # Admin plans & activations
 ```
 

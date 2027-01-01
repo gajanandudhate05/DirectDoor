@@ -1,7 +1,49 @@
 (async function initPropertyDetails() {
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80";
     const id = new URLSearchParams(window.location.search).get("id");
-    if (!id) return;
+    const mainEl = document.querySelector(".details-main");
+    const fetcher = (url, opts) => (window.apiFetch || fetch)(url, { credentials: "same-origin", ...opts });
+
+    function showBlockedCard(icon, heading, message, primaryHref, primaryText) {
+        if (!mainEl) return;
+        mainEl.innerHTML = `
+            <div class="container" style="max-width:520px;padding:64px 20px;">
+                <div class="card" style="text-align:center;padding:36px 28px;">
+                    <div style="font-size:36px;margin-bottom:12px;">${icon}</div>
+                    <h1 style="font-size:1.5rem;font-weight:700;color:#0F172A;margin-bottom:10px;">${heading}</h1>
+                    <p class="text-muted" style="margin-bottom:22px;">${message}</p>
+                    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                        <a href="${primaryHref}" class="btn btn-primary">${primaryText}</a>
+                        <a href="browse.html" class="btn btn-outline">Back to Browse</a>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    if (!id) {
+        try {
+            const subRes = await fetcher("/api/subscriptions/me");
+            if (subRes.status === 401) {
+                window.location.href = "/Pages/login.html";
+                return;
+            }
+            const sub = subRes.ok ? await subRes.json() : null;
+            if (!sub || (!sub.is_paid && sub.role !== "owner" && sub.role !== "admin")) {
+                showBlockedCard(
+                    "🔒",
+                    "Upgrade Required",
+                    "Basic (Free) shows search results only. Upgrade to <strong>Direct Door Plus</strong> to view full property details, exact address, owner contact, save favourites, book visits &amp; use Rental Assistance.",
+                    "subscription.html",
+                    "Upgrade Plan →"
+                );
+                return;
+            }
+        } catch {
+            // Fall through to clean message
+        }
+        showBlockedCard("🏠", "No Property Selected", "Please select a listing from Browse Rentals to view its details.", "browse.html", "Browse Rentals →");
+        return;
+    }
 
     function esc(str) {
         return String(str ?? "").replace(/[&<>"']/g, (c) => ({
@@ -14,33 +56,25 @@
     }
 
     try {
-        const fetcher = window.apiFetch || fetch;
-        const res = await fetcher(`/api/properties/${encodeURIComponent(id)}`, { credentials: "same-origin" });
+        const res = await fetcher(`/api/properties/${encodeURIComponent(id)}`);
         if (res.status === 401) {
             window.location.href = "/Pages/login.html";
             return;
         }
         if (res.status === 403) {
-            const mainEl = document.querySelector(".details-main");
-            if (mainEl) {
-                mainEl.innerHTML = `
-                    <div class="container" style="max-width:520px;padding:64px 20px;">
-                        <div class="card" style="text-align:center;padding:36px 28px;">
-                            <div style="font-size:36px;margin-bottom:12px;">🔒</div>
-                            <h1 style="font-size:1.5rem;font-weight:700;color:#0F172A;margin-bottom:10px;">Upgrade Required</h1>
-                            <p class="text-muted" style="margin-bottom:22px;">
-                                Basic (Free) shows search results only. Upgrade to <strong>Direct Door Plus</strong> to view full property details, exact address, owner contact, save favourites, book visits &amp; use Rental Assistance.
-                            </p>
-                            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                                <a href="subscription.html" class="btn btn-primary">Upgrade Plan →</a>
-                                <a href="browse.html" class="btn btn-outline">Back to Browse</a>
-                            </div>
-                        </div>
-                    </div>`;
-            }
+            showBlockedCard(
+                "🔒",
+                "Upgrade Required",
+                "Basic (Free) shows search results only. Upgrade to <strong>Direct Door Plus</strong> to view full property details, exact address, owner contact, save favourites, book visits &amp; use Rental Assistance.",
+                "subscription.html",
+                "Upgrade Plan →"
+            );
             return;
         }
-        if (!res.ok) return;
+        if (!res.ok) {
+            showBlockedCard("🏠", "Property Not Found", "This listing does not exist or is no longer available.", "browse.html", "Browse Rentals →");
+            return;
+        }
         const { property: p } = await res.json();
 
         document.title = `${p.title} — Direct Door`;
@@ -63,6 +97,14 @@
                 : `${p.address}, ${p.locality}, ${p.city}`;
             addrEl.textContent = `📍 ${locText}`;
         }
+
+        const TYPE_LABELS = { flat: "Flat", house: "Independent House", pg: "PG", shared: "Shared Room" };
+        const FURN_LABELS = { furnished: "Furnished", semi: "Semi-Furnished", unfurnished: "Unfurnished" };
+        const setTxt = (elId, val) => { const el = document.getElementById(elId); if (el) el.textContent = val; };
+        setTxt("statType", TYPE_LABELS[p.property_type] || p.property_type || "—");
+        setTxt("statFurnishing", FURN_LABELS[p.furnishing] || p.furnishing || "—");
+        setTxt("statLocality", `${p.locality || "—"}, ${p.city || ""}`.replace(/,\s*$/, ""));
+        setTxt("statAvailability", p.is_available ? "Available" : "Rented Out");
 
         const descEl = document.querySelector(".details-description");
         if (descEl && p.description) {

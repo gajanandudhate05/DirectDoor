@@ -9,10 +9,12 @@ from slowapi.util import get_remote_address
 from db import get_db
 from deps import get_current_user
 from security import (
+    ALLOW_DEV_PASSWORD_RESET,
     GOOGLE_CLIENT_ID,
     REFRESH_COOKIE,
     clear_auth_cookies,
     create_access_token,
+    generate_password_reset_token,
     generate_refresh_token,
     hash_password,
     hash_token,
@@ -26,6 +28,10 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 limiter = Limiter(key_func=get_remote_address)
 
 GENERIC_LOGIN_ERROR = "Invalid email or password."
+GENERIC_RESET_MESSAGE = (
+    "If an eligible account exists for that email, a password reset link has been generated."
+)
+INVALID_RESET_TOKEN_ERROR = "This reset link is invalid or has expired. Please request a new one."
 REDIRECTS = {
     "tenant": "/Pages/browse.html",
     "owner": "/Pages/ownerDeshbord.html",
@@ -56,6 +62,15 @@ class GoogleAuthIn(BaseModel):
 class GoogleLinkIn(BaseModel):
     credential: str = Field(min_length=10)
     password: str = Field(min_length=1, max_length=72)
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=8, max_length=72)
 
 
 def _public_user(user: dict) -> dict:
@@ -246,6 +261,115 @@ def logout(request: Request, response: Response):
                 )
     clear_auth_cookies(response)
     return {"message": "Logged out."}
+
+
+@router.post("/forgot-password")
+@limiter.limit("5/minute")
+def forgot_password(request: Request, body: ForgotPasswordIn):
+    verify_csrf_origin(request)
+    email = body.email.lower().strip()
+    dev_reset_url = None
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, role, auth_provider, password_hash, is_active
+                FROM users
+                WHERE email = %s
+                """,
+                (email,),
+            )
+            user = cur.fetchone()
+            eligible = (
+                user
+                and user["is_active"]
+                and user["role"] in ("tenant", "owner")
+                and user["password_hash"] is not None
+            )
+            if eligible:
+                raw_token, token_hash, expires_at = generate_password_reset_token()
+                cur.execute(
+                    """
+                    UPDATE password_reset_tokens
+                    SET used_at = UTC_TIMESTAMP()
+                    WHERE user_id = %s AND used_at IS NULL
+                    """,
+                    (user["id"],),
+                )
+                cur.execute(
+                    """
+                    INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (user["id"], token_hash, expires_at),
+                )
+                if ALLOW_DEV_PASSWORD_RESET:
+                    dev_reset_url = f"/Pages/forgot-password.html?token={raw_token}"
+                    print(f"[DEV PASSWORD RESET] {email} -> {dev_reset_url}")
+
+    result = {"message": GENERIC_RESET_MESSAGE}
+    if dev_reset_url:
+        result["dev_reset_url"] = dev_reset_url
+    return result
+
+
+@router.post("/reset-password")
+@limiter.limit("5/minute")
+def reset_password(request: Request, body: ResetPasswordIn, response: Response):
+    verify_csrf_origin(request)
+    token_hash = hash_token(body.token.strip())
+    new_hash = hash_password(body.new_password)
+
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT prt.id AS prt_id, u.id AS user_id, u.role, u.password_hash, u.is_active
+                FROM password_reset_tokens prt
+                JOIN users u ON u.id = prt.user_id
+                WHERE prt.token_hash = %s
+                  AND prt.used_at IS NULL
+                  AND prt.expires_at > UTC_TIMESTAMP()
+                FOR UPDATE
+                """,
+                (token_hash,),
+            )
+            row = cur.fetchone()
+            if (
+                not row
+                or not row["is_active"]
+                or row["role"] not in ("tenant", "owner")
+                or row["password_hash"] is None
+            ):
+                raise HTTPException(status_code=400, detail=INVALID_RESET_TOKEN_ERROR)
+
+            cur.execute(
+                """
+                UPDATE users
+                SET password_hash = %s, token_version = token_version + 1
+                WHERE id = %s
+                """,
+                (new_hash, row["user_id"]),
+            )
+            cur.execute(
+                """
+                UPDATE password_reset_tokens
+                SET used_at = UTC_TIMESTAMP()
+                WHERE user_id = %s AND used_at IS NULL
+                """,
+                (row["user_id"],),
+            )
+            cur.execute(
+                """
+                UPDATE refresh_tokens
+                SET revoked_at = UTC_TIMESTAMP()
+                WHERE user_id = %s AND revoked_at IS NULL
+                """,
+                (row["user_id"],),
+            )
+
+    clear_auth_cookies(response)
+    return {"message": "Password updated. You can now sign in with your new password."}
 
 
 @router.get("/config")
