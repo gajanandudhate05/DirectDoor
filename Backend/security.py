@@ -19,6 +19,8 @@ JWT_ISSUER = os.getenv("JWT_ISSUER", "directdoor-api")
 JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "directdoor-web")
 ACCESS_TOKEN_MINUTES = int(os.getenv("ACCESS_TOKEN_MINUTES", "15"))
 REFRESH_TOKEN_DAYS = int(os.getenv("REFRESH_TOKEN_DAYS", "14"))
+PASSWORD_RESET_MINUTES = int(os.getenv("PASSWORD_RESET_MINUTES", "15"))
+ALLOW_DEV_PASSWORD_RESET = os.getenv("ALLOW_DEV_PASSWORD_RESET", "false").lower() == "true"
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 APP_ORIGINS = {
@@ -59,6 +61,12 @@ def hash_token(raw_token: str) -> str:
 def generate_refresh_token() -> tuple[str, str, datetime]:
     raw = secrets.token_urlsafe(48)
     expires_at = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_DAYS)
+    return raw, hash_token(raw), expires_at.replace(tzinfo=None)
+
+
+def generate_password_reset_token() -> tuple[str, str, datetime]:
+    raw = secrets.token_urlsafe(32)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=PASSWORD_RESET_MINUTES)
     return raw, hash_token(raw), expires_at.replace(tzinfo=None)
 
 

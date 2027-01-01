@@ -1012,6 +1012,10 @@ textarea.form-control {
   gap: 18px;
 }
 
+.auth-form[hidden] {
+  display: none;
+}
+
 .role-fieldset {
   border: none;
 }
