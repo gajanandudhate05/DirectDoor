@@ -597,9 +597,9 @@
 
         <div class="topbar-right">
           <a href="propertyEdit.html" class="btn btn-primary">+ Add New Property</a>
-          <div class="profile-chip" title="Gajanan Dudhate">
-            <span class="profile-avatar" aria-hidden="true">GD</span>
-            <span class="profile-name">Gajanan Dudhate</span>
+          <div class="profile-chip" title="Owner">
+            <span class="profile-avatar" aria-hidden="true">O</span>
+            <span class="profile-name">Owner</span>
           </div>
         </div>
       </header>
@@ -644,7 +644,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value">5</div>
+            <div class="kpi-value">0</div>
             <span class="kpi-meta">Direct from verified tenants</span>
           </article>
 
@@ -660,8 +660,8 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value">3</div>
-            <span class="badge badge-active">Next: Today, 5:30 PM</span>
+            <div class="kpi-value">0</div>
+            <span class="badge badge-active" id="nextVisitBadge">No upcoming visits</span>
           </article>
         </section>
 
@@ -687,56 +687,9 @@
                   <th class="text-right">Action</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="recentRequestsBody">
                 <tr>
-                  <td class="cell-primary">Aarav Kulkarni</td>
-                  <td>Sunny 1BHK near Kothrud Depot</td>
-                  <td><span class="type-tag type-visit">Visit Request</span></td>
-                  <td>Dec 18, 2026 · 5:30 PM</td>
-                  <td><span class="badge badge-active">Confirmed</span></td>
-                  <td class="text-right">
-                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="cell-primary">Sneha Deshmukh</td>
-                  <td>Furnished Studio Apartment, Karve Nagar</td>
-                  <td><span class="type-tag type-enquiry">Enquiry</span></td>
-                  <td>Dec 18, 2026 · 2:15 PM</td>
-                  <td><span class="badge badge-pending">Pending</span></td>
-                  <td class="text-right">
-                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="cell-primary">Rohan Patil</td>
-                  <td>2BHK Family Flat, Baner Pashan Link Rd</td>
-                  <td><span class="type-tag type-visit">Visit Request</span></td>
-                  <td>Dec 19, 2026 · 11:00 AM</td>
-                  <td><span class="badge badge-pending">Pending</span></td>
-                  <td class="text-right">
-                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="cell-primary">Priya Joshi</td>
-                  <td>Single Occupancy Room, Shivajinagar</td>
-                  <td><span class="type-tag type-visit">Visit Request</span></td>
-                  <td>Dec 20, 2026 · 4:00 PM</td>
-                  <td><span class="badge badge-active">Confirmed</span></td>
-                  <td class="text-right">
-                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="cell-primary">Omkar Shinde</td>
-                  <td>Sunny 1BHK near Kothrud Depot</td>
-                  <td><span class="type-tag type-enquiry">Enquiry</span></td>
-                  <td>Dec 17, 2026 · 6:40 PM</td>
-                  <td><span class="badge badge-active">Confirmed</span></td>
-                  <td class="text-right">
-                    <button type="button" class="btn btn-sm btn-primary">Respond</button>
-                  </td>
+                  <td colspan="6" style="text-align:center;color:#64748B;padding:28px;">Loading recent requests...</td>
                 </tr>
               </tbody>
             </table>
@@ -745,7 +698,7 @@
       </main>
     </div>
   </div>
-  <script src="../JS/session.js" data-roles="owner"></script>
-  <script src="../JS/owner-dashboard.js"></script>
+  <script src="../JS/session.js?v=2" data-roles="owner"></script>
+  <script src="../JS/owner-dashboard.js?v=2"></script>
 </body>
 </html>
