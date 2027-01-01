@@ -64,24 +64,48 @@
         tableBody.appendChild(tr);
     }
 
+    const api = (url, opts) => (window.apiFetch || fetch)(url, { credentials: "same-origin", ...opts });
+
+    let trackerFeedback = document.getElementById("trackerFeedback");
+    if (!trackerFeedback && tableBody) {
+        trackerFeedback = document.createElement("p");
+        trackerFeedback.id = "trackerFeedback";
+        trackerFeedback.className = "form-feedback";
+        trackerFeedback.style.marginBottom = "12px";
+        trackerFeedback.hidden = true;
+        tableBody.closest(".table-wrap")?.before(trackerFeedback);
+    }
+
+    function showTrackerFeedback(text, isError) {
+        if (!trackerFeedback) return;
+        trackerFeedback.textContent = text;
+        trackerFeedback.style.color = isError ? "#b91c1c" : "";
+        trackerFeedback.hidden = false;
+    }
+
     async function cancelRequest(reqId, btn) {
+        const origText = btn.textContent;
         btn.disabled = true;
+        btn.textContent = "Cancelling...";
         try {
-            const res = await fetch(`/api/assistance/${reqId}/cancel`, {
+            const res = await api(`/api/assistance/${encodeURIComponent(reqId)}/cancel`, {
                 method: "PATCH",
-                credentials: "same-origin",
             });
             if (!res.ok) {
                 const err = await res.json().catch(() => null);
-                showFeedback(err?.detail || "Could not cancel request.", true);
+                const msg = err?.detail || `Could not cancel request (HTTP ${res.status}).`;
+                showTrackerFeedback(msg, true);
+                showFeedback(msg, true);
                 btn.disabled = false;
+                btn.textContent = origText;
                 return;
             }
-            showFeedback("Assistance request cancelled.", false);
+            showTrackerFeedback(`Request REQ-${reqId} cancelled.`, false);
             await loadRequests();
         } catch {
-            showFeedback("Network error while cancelling request.", true);
+            showTrackerFeedback("Network error while cancelling request.", true);
             btn.disabled = false;
+            btn.textContent = origText;
         }
     }
 
@@ -127,7 +151,7 @@
 
     async function loadRequests() {
         try {
-            const res = await fetch("/api/assistance/me", { credentials: "same-origin" });
+            const res = await api("/api/assistance/me");
             if (res.status === 401) {
                 window.location.href = "/Pages/login.html";
                 return;
@@ -178,10 +202,9 @@
         const submitBtn = form.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
         try {
-            const res = await fetch("/api/assistance", {
+            const res = await api("/api/assistance", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                credentials: "same-origin",
                 body: JSON.stringify({ service_type: serviceType, details: combinedDetails }),
             });
             const data = await res.json().catch(() => null);

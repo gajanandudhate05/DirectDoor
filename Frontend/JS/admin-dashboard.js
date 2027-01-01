@@ -109,7 +109,6 @@
                 setText("kpiTenantsSub", `${ov.active_paid_tenants} Active Paid`);
                 setText("kpiOwners", ov.total_owners);
                 setText("kpiTotalUsers", ov.total_tenants + ov.total_owners);
-                setText("kpiOpenComplaints", ov.open_complaints);
                 setText("opsPendingProps", ov.pending_properties);
                 setText("opsOpenAssist", ov.open_assistance_requests);
                 setText("opsActivePaid", ov.active_paid_tenants);
