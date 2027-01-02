@@ -3,6 +3,7 @@
     if (!form) return;
 
     const editId = new URLSearchParams(window.location.search).get("edit");
+    let existingImageUrl = null;
     const submitBtn = form.querySelector('button[type="submit"]');
     const actionsEl = form.querySelector(".form-actions");
 
@@ -46,6 +47,28 @@
                     document.getElementById("streetAddress").value = prop.address || "";
                     document.getElementById("monthlyRent").value = prop.rent_monthly || "";
                     document.getElementById("securityDeposit").value = prop.deposit ?? 0;
+                    existingImageUrl = prop.image_url || null;
+                    if (existingImageUrl) {
+                        const grid = document.getElementById("previewGrid");
+                        if (grid) {
+                            const item = document.createElement("div");
+                            item.className = "preview-item";
+                            const img = document.createElement("img");
+                            img.src = existingImageUrl;
+                            img.alt = prop.title || "Current property photo";
+                            const btn = document.createElement("button");
+                            btn.type = "button";
+                            btn.className = "remove-thumb";
+                            btn.setAttribute("aria-label", "Remove photo");
+                            btn.textContent = "×";
+                            btn.addEventListener("click", () => { existingImageUrl = null; });
+                            const label = document.createElement("span");
+                            label.className = "preview-label";
+                            label.textContent = "Saved photo";
+                            item.append(img, btn, label);
+                            grid.appendChild(item);
+                        }
+                    }
                     const activeFacs = new Set(
                         (prop.facilities || "").split(",").map((f) => REVERSE_FAC_MAP[f] || f)
                     );
@@ -78,7 +101,7 @@
             rent_monthly: Number(document.getElementById("monthlyRent").value),
             deposit: Number(document.getElementById("securityDeposit").value || 0),
             facilities,
-            image_url: null,
+            image_url: existingImageUrl,
         };
 
         const url = editId
@@ -94,6 +117,31 @@
 
         try {
             const fetcher = window.apiFetch || fetch;
+            if (window.ddSelectedPhotoFile) {
+                const file = window.ddSelectedPhotoFile;
+                if (file.size > 5 * 1024 * 1024) {
+                    showMsg("Image must be 5 MB or smaller.");
+                    return;
+                }
+                const upRes = await fetcher("/api/owner/properties/upload-image", {
+                    method: "POST",
+                    headers: { "Content-Type": file.type || "application/octet-stream" },
+                    credentials: "same-origin",
+                    body: file,
+                });
+                const upData = await upRes.json().catch(() => null);
+                if (upRes.status === 401) {
+                    window.location.href = "/Pages/login.html";
+                    return;
+                }
+                if (!upRes.ok || !upData?.image_url) {
+                    showMsg(upData?.detail || "Could not upload image. Use JPG, PNG, or WEBP (max 5 MB).");
+                    return;
+                }
+                payload.image_url = upData.image_url;
+                existingImageUrl = upData.image_url;
+                window.ddSelectedPhotoFile = null;
+            }
             const res = await fetcher(url, {
                 method,
                 headers: { "Content-Type": "application/json" },

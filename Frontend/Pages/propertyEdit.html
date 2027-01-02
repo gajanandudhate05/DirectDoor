@@ -958,15 +958,28 @@
     function addPreviews(files) {
       Array.from(files).forEach((file) => {
         if (!file.type.startsWith('image/')) return;
+        window.ddSelectedPhotoFile = file;
         const reader = new FileReader();
         reader.onload = (event) => {
           const item = document.createElement('div');
           item.className = 'preview-item';
-          item.innerHTML = `
-            <img src="${event.target.result}" alt="${file.name}" />
-            <button type="button" class="remove-thumb" aria-label="Remove photo">×</button>
-            <span class="preview-label">${file.name}</span>
-          `;
+          const img = document.createElement('img');
+          img.src = event.target.result;
+          img.alt = file.name;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'remove-thumb';
+          btn.setAttribute('aria-label', 'Remove photo');
+          btn.textContent = '×';
+          btn.addEventListener('click', () => {
+            if (window.ddSelectedPhotoFile === file) {
+              window.ddSelectedPhotoFile = null;
+            }
+          });
+          const label = document.createElement('span');
+          label.className = 'preview-label';
+          label.textContent = file.name;
+          item.append(img, btn, label);
           previewGrid.appendChild(item);
         };
         reader.readAsDataURL(file);
@@ -976,10 +989,13 @@
     previewGrid.addEventListener('click', (e) => {
       if (e.target.classList.contains('remove-thumb')) {
         e.target.closest('.preview-item').remove();
+        if (!previewGrid.children.length) {
+          window.ddSelectedPhotoFile = null;
+        }
       }
     });
   </script>
   <script src="../JS/session.js" data-roles="owner"></script>
-  <script src="../JS/property-edit.js"></script>
+  <script src="../JS/property-edit.js?v=3"></script>
 </body>
 </html>

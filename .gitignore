@@ -12,3 +12,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# User-uploaded property photos (local demo files)
+Frontend/Uploads/

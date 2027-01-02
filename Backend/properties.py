@@ -1,4 +1,6 @@
+from pathlib import Path
 from typing import Literal
+import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
@@ -8,6 +10,27 @@ from deps import get_active_paid_subscription, get_optional_user, require_paid_t
 from security import verify_csrf_origin
 
 router = APIRouter(prefix="/api", tags=["properties"])
+UPLOADS_DIR = Path(__file__).resolve().parent.parent / "Frontend" / "Uploads"
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+def _detect_image_ext(data: bytes) -> str | None:
+    if data.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+
+def _clean_image_url(url: str | None) -> str | None:
+    if not url:
+        return None
+    cleaned = url.strip()
+    if cleaned.startswith(("/Uploads/", "https://", "http://")):
+        return cleaned[:500]
+    return None
 
 
 class PropertyIn(BaseModel):
@@ -156,6 +179,26 @@ def list_owner_properties(user: dict = Depends(require_role("owner"))):
     return {"properties": rows}
 
 
+@router.post("/owner/properties/upload-image")
+async def upload_property_image(request: Request, user: dict = Depends(require_role("owner"))):
+    verify_csrf_origin(request)
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isdigit() and int(content_length) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Image must be 5 MB or smaller.")
+    data = await request.body()
+    if not data:
+        raise HTTPException(status_code=400, detail="No image file received.")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Image must be 5 MB or smaller.")
+    ext = _detect_image_ext(data)
+    if not ext:
+        raise HTTPException(status_code=400, detail="Only JPG, PNG, or WEBP images are supported.")
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}{ext}"
+    (UPLOADS_DIR / filename).write_bytes(data)
+    return {"image_url": f"/Uploads/{filename}"}
+
+
 @router.post("/owner/properties", status_code=status.HTTP_201_CREATED)
 def create_property(request: Request, body: PropertyIn, user: dict = Depends(require_role("owner"))):
     verify_csrf_origin(request)
@@ -172,7 +215,7 @@ def create_property(request: Request, body: PropertyIn, user: dict = Depends(req
                     user["id"], body.title.strip(), body.description, body.property_type,
                     body.furnishing, body.locality.strip(), body.city.strip(),
                     body.address.strip(), body.rent_monthly, body.deposit,
-                    _clean_facilities(body.facilities), body.image_url,
+                    _clean_facilities(body.facilities), _clean_image_url(body.image_url),
                 ),
             )
             prop_id = cur.lastrowid
@@ -187,6 +230,12 @@ def update_property(
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
+                "SELECT id FROM properties WHERE id=%s AND owner_id=%s",
+                (property_id, user["id"]),
+            )
+            if not cur.fetchone():
+                raise HTTPException(status_code=404, detail="Property not found.")
+            cur.execute(
                 """
                 UPDATE properties
                 SET title=%s, description=%s, property_type=%s, furnishing=%s,
@@ -198,11 +247,9 @@ def update_property(
                     body.title.strip(), body.description, body.property_type, body.furnishing,
                     body.locality.strip(), body.city.strip(), body.address.strip(),
                     body.rent_monthly, body.deposit, _clean_facilities(body.facilities),
-                    body.image_url, property_id, user["id"],
+                    _clean_image_url(body.image_url), property_id, user["id"],
                 ),
             )
-            if cur.rowcount == 0:
-                raise HTTPException(status_code=404, detail="Property not found.")
     return {"id": property_id, "status": "pending"}
 
 
